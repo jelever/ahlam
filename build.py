@@ -567,7 +567,8 @@ DASH = re.compile("[–—]")
 
 # Product brands are not shown, at the owner's request (2026-10-08): the site
 # presents the company's range, not other companies' names.
-BRANDS = re.compile(rf"\b(ROSHINA|ROSHAN|CROWN)\b|(?<![{AR}])(روشينا|روشن|كراون)(?![{AR}])", re.I)
+BRANDS = re.compile(rf"\b(ROSHINA|ROSHAN|CROWN|ARAM\s*KORI)\b"
+                    rf"|(?<![{AR}])(روشينا|روشن|كراون|[اآأ]رام كوري)(?![{AR}])", re.I)
 
 
 def check(site) -> list[str]:

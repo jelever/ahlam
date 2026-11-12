@@ -25,16 +25,18 @@ collections:
   - slug: metal-beds
     name: {ar: الأسرّة المعدنية, en: Metal beds}
     summary:
-      ar: أسرّة حديد مفردة وقابلة للطي للاستخدام المنزلي والتجاري.
-      en: Single and folding iron beds for home and commercial use.
+      ar: أسرّة حديد مفردة وقابلة للطي وبطابقين، وأسرّة أطفال، للاستخدام المنزلي والتجاري.
+      en: Single, folding, bunk and children's iron beds for home and commercial use.
     cover: metal-beds/rt-m101/black.jpg
+    # Metal bunk beds was a collection of its own until 2026-11-12 (merged here
+    # before the site's launch, so its old address has no redirect).
 
-  - slug: bunk-beds
-    name: {ar: الأسرّة المعدنية بطابقين, en: Metal bunk beds}
+  - slug: box-beds
+    name: {ar: أسرّة البوكس, en: Box beds}
     summary:
-      ar: أسرّة حديد بطابقين للاستخدام المنزلي والتجاري.
-      en: Two-tier iron beds for home and commercial use.
-    cover: bunk-beds/iron-bunk-bed/main.jpg
+      ar: أسرّة بوكس بمقاسات حسب الطلب.
+      en: Box beds, sizes made to order.
+    cover: box-beds/box-bed/main.jpg
 
   - slug: comforters
     name: {ar: اللحافات, en: Comforters}
@@ -46,8 +48,8 @@ collections:
   - slug: blankets
     name: {ar: البطانيات, en: Blankets}
     summary:
-      ar: بطانيات فرو للاستخدام المنزلي والتجاري.
-      en: Fur blankets for home and commercial use.
+      ar: بطانيات نفر واحد ونفرين للاستخدام المنزلي والتجاري.
+      en: Single and double blankets for home and commercial use.
     cover: blankets/bifi/main.jpg
 
   - slug: pillows
@@ -138,13 +140,43 @@ products:
       - {src: metal-beds/heavy-mesh-folding-bed/unfolded.jpg, label: {ar: مفتوح, en: Unfolded}}
 
   - slug: iron-bunk-bed
-    collection: bunk-beds
+    collection: metal-beds
     name: {ar: سرير حديد بطابقين, en: Iron bunk bed}
     fields:
       type: {ar: سرير حديد بطابقين, en: Two-tier iron bed}
       origin: {ar: صناعة وطنية, en: Made in Saudi Arabia}
     images:
-      - {src: bunk-beds/iron-bunk-bed/main.jpg}
+      - {src: metal-beds/iron-bunk-bed/main.jpg}
+
+  # From the client's "more products" folder (2026-11-12): "سرير أطفال عملي
+  # قابل للصفط". Size from the client's description; models and colours as
+  # printed on the photos. "قابل للصفط" read as folding: the photos show it
+  # folded. Confirm.
+  - slug: kids-folding-bed
+    collection: metal-beds
+    name: {ar: سرير أطفال قابل للطي, en: Children's folding bed}
+    fields:
+      code: RT-AL-6 · RT-AL-4 · RT-EL · RT-EL-1
+      type: {ar: سرير أطفال قابل للطي, en: Children's folding bed}
+      size: {ar: 150 × 70 سم, en: 150 × 70 cm}
+    images:
+      - {src: metal-beds/kids-folding-bed/rt-al-6.jpg, label: {ar: RT-AL-6 (أزرق), en: RT-AL-6 (blue)}}
+      - {src: metal-beds/kids-folding-bed/rt-al-6-folded.jpg, label: {ar: RT-AL-6 (مطوي), en: RT-AL-6 (folded)}}
+      - {src: metal-beds/kids-folding-bed/rt-al-4.jpg, label: {ar: RT-AL-4 (عنابي), en: RT-AL-4 (maroon)}}
+      - {src: metal-beds/kids-folding-bed/rt-al-4-folded.jpg, label: {ar: RT-AL-4 (مطوي), en: RT-AL-4 (folded)}}
+      - {src: metal-beds/kids-folding-bed/rt-el.jpg, label: {ar: RT-EL (بني), en: RT-EL (brown)}}
+      - {src: metal-beds/kids-folding-bed/rt-el-1.jpg, label: {ar: RT-EL-1 (أبيض), en: RT-EL-1 (white)}}
+
+  # ---------------------------------------------------------------- box beds
+  # Client's folder name: "سرير بوكس - مقاسات حسب الطلب".
+  - slug: box-bed
+    collection: box-beds
+    name: {ar: سرير بوكس, en: Box bed}
+    fields:
+      type: {ar: سرير بوكس, en: Box bed}
+      size: {ar: حسب الطلب, en: Made to order}
+    images:
+      - {src: box-beds/box-bed/main.jpg}
 
   # ---------------------------------------------------------------- comforters
   # Codes, set contents, sizes, material and origin are as printed on the
@@ -280,6 +312,62 @@ products:
       material: {ar: فرو, en: Fur}
     images:
       - {src: blankets/bifi/main.jpg}
+
+  # From the client's "more products" folder (2026-11-12). Brands (ARAM KORI,
+  # ROSHINA) are left out of names and details, as for every product; the
+  # photos show them as supplied. Sizes, weights and origin as printed on the
+  # bags and in the folder names. To confirm with the client: "غاطين" (read
+  # as two-layer) and "شد 18" in the patterned blanket's folder name (likely
+  # 18 pieces to a bale; not shown until confirmed).
+  - slug: blanket-single-3-4kg
+    collection: blankets
+    name: {ar: بطانية نفر واحد (3 و4 كيلو), en: Single blanket (3 kg and 4 kg)}
+    fields:
+      type: {ar: بطانية نفر واحد, en: Single blanket}
+      size: {ar: 160 × 220 سم, en: 160 × 220 cm}
+      weight: {ar: "3 كيلو، أو 4 كيلو (غاطين)", en: "3 kg, or 4 kg (two-layer)"}
+    images:
+      - {src: blankets/single-3-4kg/3kg.jpg, label: {ar: 3 كيلو, en: 3 kg}}
+      - {src: blankets/single-3-4kg/4kg.jpg, label: {ar: 4 كيلو (غاطين), en: 4 kg (two-layer)}}
+
+  - slug: blanket-single-4kg-patterned
+    collection: blankets
+    name: {ar: بطانية نفر واحد مشجرة 4 كيلو, en: "Single blanket, patterned, 4 kg"}
+    fields:
+      type: {ar: بطانية نفر واحد, en: Single blanket}
+      pattern: {ar: مشجر, en: Patterned}
+      size: {ar: 160 × 220 سم, en: 160 × 220 cm}
+      weight: {ar: 4 كيلو, en: 4 kg}
+      origin: {ar: صنع في الصين, en: Made in China}
+    images:
+      - {src: blankets/single-4kg-patterned/main.jpg}
+      - {src: blankets/single-4kg-patterned/designs.jpg, label: {ar: التصاميم, en: Designs}}
+
+  - slug: blanket-single-4kg-plain
+    collection: blankets
+    name: {ar: بطانية نفر واحد سادة 4 كيلو, en: "Single blanket, plain, 4 kg"}
+    fields:
+      type: {ar: بطانية نفر واحد, en: Single blanket}
+      pattern: {ar: سادة, en: Plain}
+      size: {ar: 160 × 220 سم, en: 160 × 220 cm}
+      weight: {ar: 4 كيلو, en: 4 kg}
+      origin: {ar: صنع في الصين, en: Made in China}
+    images:
+      - {src: blankets/single-4kg-plain/main.jpg}
+      - {src: blankets/single-4kg-plain/colours.jpg, label: {ar: الألوان, en: Colours}}
+
+  - slug: blanket-double-6kg-plain
+    collection: blankets
+    name: {ar: بطانية نفرين سادة 6 كيلو, en: "Double blanket, plain, 6 kg"}
+    fields:
+      type: {ar: بطانية نفرين, en: Double blanket}
+      pattern: {ar: سادة, en: Plain}
+      size: {ar: 200 × 240 سم, en: 200 × 240 cm}
+      weight: {ar: 6 كيلو, en: 6 kg}
+      origin: {ar: صنع في الصين, en: Made in China}
+    images:
+      - {src: blankets/double-6kg-plain/main.jpg}
+      - {src: blankets/double-6kg-plain/colours.jpg, label: {ar: الألوان, en: Colours}}
 
   # ---------------------------------------------------------------- pillows
   # The supplied pillow images are lifestyle, packaging or specs shots.
