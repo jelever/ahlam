@@ -599,8 +599,32 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 
 /* ---------- Products page: collection chips ---------- */
 .shop { padding-bottom: clamp(32px, 4vw, 56px); }
-.shop-cats { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 2px 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.shop-cats-wrap { position: relative; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.shop-cats { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding: 4px 2px 18px; }
 .shop-cats::-webkit-scrollbar { display: none; }
+/* Edge fades say there are more chips that way (set by site.js: can-prev,
+   can-next). Gradients on pseudo-elements, not mask-image (iOS). */
+.shop-cats-wrap::before, .shop-cats-wrap::after {
+  content: ""; position: absolute; top: 0; bottom: 14px; width: 72px; pointer-events: none;
+  opacity: 0; transition: opacity .25s;
+}
+.shop-cats-wrap::before { inset-inline-start: 0; background: linear-gradient(to right, var(--bg) 30%, rgba(250, 247, 243, 0)); }
+.shop-cats-wrap::after { inset-inline-end: 0; background: linear-gradient(to left, var(--bg) 30%, rgba(250, 247, 243, 0)); }
+[dir="rtl"] .shop-cats-wrap::before { background: linear-gradient(to left, var(--bg) 30%, rgba(250, 247, 243, 0)); }
+[dir="rtl"] .shop-cats-wrap::after { background: linear-gradient(to right, var(--bg) 30%, rgba(250, 247, 243, 0)); }
+.shop-cats-wrap.can-prev::before, .shop-cats-wrap.can-next::after { opacity: 1; }
+.cats-arrow {
+  position: absolute; top: 3px; z-index: 1; width: 40px; height: 40px;
+  background: var(--white); border: 1px solid var(--line); color: var(--ink); box-shadow: var(--shadow-sm);
+  opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s, background .3s, color .3s;
+}
+.cats-arrow:hover { background: var(--olive); border-color: var(--olive); color: #fff; }
+.cats-prev { inset-inline-start: 0; }
+.cats-next { inset-inline-end: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .shop-cats-wrap.can-prev .cats-prev, .shop-cats-wrap.can-next .cats-next { opacity: 1; visibility: visible; }
+  .shop-cats.is-dragging { cursor: grabbing; user-select: none; }
+}
 .shop-coll-link { margin-top: 28px; text-align: center; }
 .soon { margin-top: clamp(32px, 4vw, 56px); }
 .soon .eyebrow { margin-bottom: 14px; }

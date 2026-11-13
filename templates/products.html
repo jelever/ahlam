@@ -7,10 +7,16 @@
   <div class="container">
     {# chips filter the grid in place and keep the choice in ?c=; without
        JavaScript they are plain links and every product shows #}
-    <nav class="shop-cats" aria-label="{{ t.nav_collections }}">
-      <a class="chip is-active" href="{{ url('/products/') }}" data-filter="" aria-current="true">{{ t.filter_all }} <span class="chip-n">{{ products | length }}</span></a>
-      {% for c in collections %}<a class="chip" href="{{ url('/products/') }}?c={{ c.slug }}" data-filter="{{ c.slug }}">{{ L(c.name) }} <span class="chip-n">{{ c.products | length }}</span></a>{% endfor %}
-    </nav>
+    {# the row scrolls sideways: swipe on phones; on a desktop the arrows
+       (keyboard users tab through the chips instead) or a mouse drag #}
+    <div class="shop-cats-wrap" data-cats>
+      <nav class="shop-cats" aria-label="{{ t.nav_collections }}">
+        <a class="chip is-active" href="{{ url('/products/') }}" data-filter="" aria-current="true">{{ t.filter_all }} <span class="chip-n">{{ products | length }}</span></a>
+        {% for c in collections %}<a class="chip" href="{{ url('/products/') }}?c={{ c.slug }}" data-filter="{{ c.slug }}">{{ L(c.name) }} <span class="chip-n">{{ c.products | length }}</span></a>{% endfor %}
+      </nav>
+      <button class="round-btn cats-arrow cats-prev" type="button" data-cats-step="-1" tabindex="-1" aria-hidden="true" title="{{ t.prev }}">{{ m.icon('i-chev-l') }}</button>
+      <button class="round-btn cats-arrow cats-next" type="button" data-cats-step="1" tabindex="-1" aria-hidden="true" title="{{ t.next }}">{{ m.icon('i-chev-r') }}</button>
+    </div>
     {% set all = [] %}{% for c in collections %}{% for p in c.products %}{% set _ = all.append(p) %}{% endfor %}{% endfor %}
     {{ m.product_grid(all, filter=True) }}
     <div class="shop-coll-link" data-coll-link hidden>

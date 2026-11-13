@@ -389,6 +389,53 @@
     if (fromUrl()) $(".chip.is-active", $(".shop-cats"))?.scrollIntoView({ block: "nearest", inline: "center" });
   }
 
+  /* ---------- Products page: the chip row scrolls sideways ----------
+     Touch screens swipe it natively. With a mouse the hidden scrollbar left
+     no way to reach the chips past the edge: arrows step through the row,
+     and a drag scrolls it (a drag never counts as a click on a chip). Edge
+     fades show which way there is more. */
+  const cats = $("[data-cats]");
+  if (cats) {
+    const row = $(".shop-cats", cats);
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      const pos = Math.abs(row.scrollLeft); // RTL scrolls to negative values
+      cats.classList.toggle("can-prev", pos > 2);
+      cats.classList.toggle("can-next", pos < max - 2);
+    };
+    $$("[data-cats-step]", cats).forEach((btn) => btn.addEventListener("click", () => {
+      const forward = Number(btn.dataset.catsStep) * (rtl ? -1 : 1);
+      row.scrollBy({ left: forward * row.clientWidth * 0.6, behavior: reduceMotion ? "auto" : "smooth" });
+    }));
+    let start = null, dragged = false;
+    row.addEventListener("pointerdown", (e) => {
+      dragged = false;
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      start = { x: e.clientX, left: row.scrollLeft, id: e.pointerId };
+    });
+    row.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      const dx = e.clientX - start.x;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        row.setPointerCapture(start.id);
+        row.classList.add("is-dragging");
+      }
+      if (dragged) row.scrollLeft = start.left - dx;
+    });
+    const stop = () => { start = null; row.classList.remove("is-dragging"); };
+    row.addEventListener("pointerup", stop);
+    row.addEventListener("pointercancel", stop);
+    // capture phase: runs before the chip's own click handler
+    row.addEventListener("click", (e) => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+    }, true);
+    row.addEventListener("dragstart", (e) => e.preventDefault());
+    row.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  }
+
   /* ---------- Misc ---------- */
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 })();
