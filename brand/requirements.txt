@@ -1,4 +1,4 @@
-fonttools>=4.60
-uharfbuzz>=0.50
+fonttools>=4.69.1
+uharfbuzz>=0.57.0
 resvg-py>=0.5
-Pillow>=12
+Pillow>=13.0.0
