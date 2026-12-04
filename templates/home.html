@@ -59,41 +59,63 @@
   </div>
 </section>
 
-{# three collections as cards that stack: each one stops under the header and
-   the next slides up over it #}
-{% set stack = photo_colls[:3] %}
-{% if stack %}
+{# Collections as panels that open: one is wide, with its name, summary and
+   link; the others are narrow, with the name up the side. Pointing at,
+   focusing or tapping a panel opens it (site.js). #}
+{% set panels = photo_colls[:5] %}
+{% if panels %}
 <section class="section-tight">
-  <div class="container stack">
-    {% for c in stack %}
-    <article class="stack-card" style="--n:{{ loop.index0 }}">
-      <div class="sc-copy">
-        <span class="sc-num" aria-hidden="true">{{ '%02d' | format(loop.index) }} / {{ '%02d' | format(stack | length) }}</span>
-        {{ m.eyebrow(m.count(c), 'light') }}
-        <h2 class="h2">{{ L(c.name) }}</h2>
-        <p>{{ L(c.summary) }}</p>
-        {{ m.text_link(t.browse_collection, url('/collections/' ~ c.slug ~ '/'), 'light') }}
-      </div>
-      <a class="sc-media" href="{{ url('/collections/' ~ c.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ m.picture(c.cover, '', sizes='(max-width: 900px) 100vw, 720px') }}</a>
-    </article>
-    {% endfor %}
+  <div class="container">
+    {{ m.section_head(t.collections_eyebrow, t.collections_title, url('/collections/'), t.all_collections) }}
+    <div class="panels" data-panels data-reveal>
+      {% for c in panels %}
+      <article class="panel{% if loop.first %} is-open{% endif %}" data-panel>
+        {{ m.picture(c.cover, '', sizes='(max-width: 900px) 100vw, 800px') }}
+        <a class="panel-tab" href="{{ url('/collections/' ~ c.slug ~ '/') }}">
+          <span class="panel-num" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
+          <span class="panel-name">{{ L(c.name) }}</span>
+        </a>
+        <div class="panel-body">
+          <span class="panel-num">{{ m.count(c) }}</span>
+          <h3>{{ L(c.name) }}</h3>
+          <p>{{ L(c.summary) }}</p>
+          {{ m.text_link(t.browse_collection, url('/collections/' ~ c.slug ~ '/'), 'light') }}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endif %}
 
-{# Featured products in one row. On desktop the section holds still while
-   the row moves sideways with the scroll (site.js); on touch screens, and
-   without the script, the row is swiped. #}
-<section class="hscroll" data-hscroll>
-  <div class="hscroll-pin">
+{# Featured products as a deck. On desktop the section holds still while the
+   scroll deals the photos off a pile one by one, and the product's name and
+   details change beside it (site.js). On touch screens, and without the
+   script, the products are a row that is swiped. #}
+<section class="deck" data-deck>
+  <div class="deck-pin">
     <div class="container">
       {{ m.section_head(t.catalogue_eyebrow, t.featured_title, url('/products/'), t.all_products) }}
+      <div class="deck-stage">
+        {% for p in featured %}
+        <article class="deck-item{% if loop.first %} is-on{% endif %}" data-deck-item style="--i:{{ loop.index0 }}">
+          <a class="deck-photo" href="{{ url('/products/' ~ p.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ m.picture(p.images[0].src, '', sizes='(max-width: 900px) 70vw, 420px') }}</a>
+          <div class="deck-info">
+            <span class="deck-num" aria-hidden="true">{{ '%02d' | format(loop.index) }}<small>/ {{ '%02d' | format(featured | length) }}</small></span>
+            <p class="pc-cat">{{ L(p.coll.name) }}</p>
+            <h3 class="deck-name"><a href="{{ url('/products/' ~ p.slug ~ '/') }}">{{ L(p.name) }}</a></h3>
+            <p class="deck-detail">{{ m.key_detail(p) }}</p>
+            <div class="deck-actions">
+              <a class="btn btn-dark" href="{{ url('/products/' ~ p.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ t.view_product }} {{ m.icon('i-arrow') }}</a>
+              <button class="pc-btn" type="button" data-quick-view="{{ p.slug }}" aria-label="{{ t.quick_view }}: {{ L(p.name) }}">{{ m.icon('i-eye') }}</button>
+              <a class="pc-btn pc-btn-dark" href="{{ m.enquire_href(p) }}"{{ m.ext() }} aria-label="{{ t.enquire }}: {{ L(p.name) }}">{{ m.icon('i-chat') }}</a>
+            </div>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="deck-bar" aria-hidden="true"></div>
     </div>
-    <div class="hscroll-track" data-hscroll-track data-reveal-group>
-      {% for p in featured %}{{ m.product_card(p) }}{% endfor %}
-      <a class="hscroll-end" href="{{ url('/products/') }}"><span class="ix-arrow">{{ m.icon('i-arrow') }}</span><span>{{ t.all_products }}</span></a>
-    </div>
-    <div class="container"><div class="hscroll-bar" aria-hidden="true"></div></div>
   </div>
 </section>
 

@@ -489,62 +489,110 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 .room-card:hover .room-arrow { transform: rotate(calc(-45deg * var(--dir))); background: var(--olive); color: #fff; }
 .room-card:hover .room-label { transform: translateY(-4px); }
 
-/* ---------- Home: collections as stacking cards ----------
-   Each card stops under the header (a little lower than the one before, so
-   their top edges show) and the next one slides up over it. */
-.stack { display: grid; gap: clamp(16px, 2vw, 24px); }
-.stack-card {
-  position: sticky; top: calc(var(--header-h) + 4px + var(--n, 0) * 14px);
-  display: grid; grid-template-columns: 1fr 1.35fr; min-height: clamp(360px, 36vw, 500px);
-  border-radius: 24px; overflow: hidden; background: var(--olive-2); color: var(--olive-ink);
-  box-shadow: 0 -20px 40px -26px rgba(30, 30, 20, .5);
+/* ---------- Home: collections as panels that open ----------
+   A row of tall photo panels. One is open: wide, with the collection's
+   name, summary and link. The others are narrow, with the name written up
+   the side. Pointing at, focusing or tapping a panel opens it (site.js);
+   without the script the first stays open and the others are links. On
+   phones the row becomes a column and the panels open downwards. */
+.panels { display: flex; gap: 10px; height: clamp(400px, 64vh, 600px); }
+.panel {
+  position: relative; flex: 1 1 0; min-width: 0; border-radius: 22px; overflow: hidden;
+  background: var(--olive-2); color: #fff; transition: flex-grow .9s var(--ease);
 }
-.stack-card:nth-child(2) { background: var(--olive); }
-.stack-card:nth-child(3) { background: #2f3727; }
-.sc-copy { padding: clamp(28px, 4vw, 56px); align-self: center; }
-.sc-num { display: block; margin-bottom: 20px; direction: ltr; text-align: start; font-family: "Figtree", sans-serif; font-size: 13px; color: rgba(238, 240, 232, .6); font-variant-numeric: tabular-nums; }
-:root[dir="rtl"] .sc-num { text-align: right; }
-.sc-copy .h2 { color: #fff; font-size: clamp(30px, 3.6vw, 52px); margin-bottom: 14px; }
-:root[lang="ar"] .sc-copy .h2 { font-size: clamp(28px, 3.2vw, 46px); }
-.sc-copy p:not(.eyebrow) { max-width: 36ch; margin-bottom: 30px; font-size: 14.5px; line-height: 1.75; color: rgba(238, 240, 232, .82); }
-.sc-media { position: relative; display: block; overflow: hidden; min-height: 240px; }
-.sc-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; transition: transform 1.2s var(--ease); }
-.stack-card:hover .sc-media img { transform: scale(1.04); }
+.panel.is-open { flex-grow: 6; }
+.panel:has(.panel-tab:focus-visible) { outline: 2px solid var(--olive); outline-offset: 3px; }
+.panel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.panel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #1c1a14; opacity: .45; transition: opacity .9s var(--ease); pointer-events: none; }
+.panel.is-open::before { opacity: 0; }
+.panel::after { content: ""; position: absolute; inset: 30% 0 0; z-index: 1; background: linear-gradient(to top, rgba(24, 22, 16, .84), rgba(24, 22, 16, 0)); pointer-events: none; }
+.panel-tab {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 22px 0; transition: opacity .35s var(--ease);
+}
+.panel.is-open .panel-tab { opacity: 0; pointer-events: none; }
+.panel-num { direction: ltr; font-family: "Figtree", sans-serif; font-size: 13px; font-variant-numeric: tabular-nums; opacity: .8; }
+.panel-name { writing-mode: vertical-rl; white-space: nowrap; font-size: clamp(16px, 1.5vw, 20px); font-weight: 500; }
+.panel-body {
+  position: absolute; inset-inline-start: 0; bottom: 0; z-index: 2; width: min(560px, 62vw); padding: clamp(22px, 3vw, 40px);
+  opacity: 0; visibility: hidden; transform: translateY(18px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s .25s;
+}
+.panel.is-open .panel-body {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .6s var(--ease) .35s, transform .6s var(--ease) .35s, visibility 0s .35s;
+}
+.panel-body .panel-num { display: block; margin-bottom: 12px; text-align: start; }
+:root[dir="rtl"] .panel-body .panel-num { text-align: right; }
+.panel-body h3 { margin-bottom: 10px; font-size: clamp(26px, 3vw, 44px); font-weight: var(--display-weight); line-height: 1.15; letter-spacing: var(--track); }
+:root[lang="ar"] .panel-body h3 { font-size: clamp(24px, 2.7vw, 40px); line-height: 1.5; font-weight: 500; letter-spacing: 0; }
+.panel-body p { max-width: 42ch; margin-bottom: 20px; font-size: 14.5px; line-height: 1.75; color: rgba(238, 240, 232, .86); }
 
-/* ---------- Home: featured products in a moving row ----------
-   By default the row scrolls sideways (touch screens, no script). On
-   desktop site.js adds .is-pinned: the section takes extra height, its
-   contents hold still for that stretch, and the row slides sideways as the
-   page scrolls down through it. The bar shows how far along it is (--p). */
-.hscroll { padding: clamp(56px, 7vw, 88px) 0; }
-.hscroll-track {
-  --cw: clamp(240px, 24vw, 330px);
-  display: flex; gap: clamp(14px, 1.8vw, 24px); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scrollbar-width: none; scroll-padding-inline: var(--gutter);
-  padding: 6px max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))) 16px;
+/* ---------- Home: featured products as a deck ----------
+   By default the products are a row of cards that is swiped (touch
+   screens, no script, reduced motion). On desktop site.js adds .is-pinned:
+   the section takes extra height and its contents hold still while the
+   page scrolls through it. The photos lie in a pile; each step of the
+   scroll deals the top one off to the side and brings up the next, and the
+   product's name and details change beside the pile. The bar shows how far
+   through the deck the page is (--p). */
+.deck { padding: clamp(56px, 7vw, 88px) 0; }
+.deck-stage {
+  display: flex; gap: clamp(14px, 1.8vw, 22px); margin-inline: calc(var(--gutter) * -1); padding: 6px var(--gutter) 16px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none;
 }
-.hscroll-track::-webkit-scrollbar { display: none; }
-.hscroll-track .product-card, .hscroll-end { flex: none; width: var(--cw); scroll-snap-align: start; }
-.hscroll-end {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-  border-radius: var(--radius); background: var(--card); font-weight: 500; transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
-}
-.ix-arrow {
-  width: 46px; height: 46px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center;
-  transition: transform var(--dur-2) var(--ease);
-}
-.ix-arrow svg { width: 18px; height: 18px; }
-.hscroll-end:hover { background: var(--olive); color: #fff; }
-.hscroll-end:hover .ix-arrow { transform: rotate(calc(-45deg * var(--dir))); }
-.hscroll-bar { position: relative; display: none; height: 2px; margin-top: 18px; background: var(--line); }
-.hscroll-bar::after { content: ""; position: absolute; inset: 0; background: var(--olive); transform: scaleX(var(--p, 0)); transform-origin: var(--origin-start); }
-.hscroll.is-pinned { padding: 0; }
-.hscroll.is-pinned .hscroll-pin {
+.deck-stage::-webkit-scrollbar { display: none; }
+.deck-item { flex: none; width: clamp(240px, 70vw, 320px); scroll-snap-align: start; border-radius: var(--radius); overflow: hidden; background: var(--white); box-shadow: 0 1px 0 var(--line); }
+.deck-photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--card); }
+.deck-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.deck-info { padding: 16px 18px 18px; }
+.deck-num { display: none; }
+.deck-name { margin: 4px 0 6px; font-size: 16px; font-weight: 600; line-height: 1.4; }
+:root[lang="ar"] .deck-name { font-weight: 500; }
+.deck-detail { min-height: 1.6em; font-size: 13px; color: var(--muted); }
+.deck-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.deck-actions .btn { display: none; }
+.deck-bar { position: relative; display: none; height: 2px; margin-top: clamp(18px, 3vh, 34px); background: var(--line); }
+.deck-bar::after { content: ""; position: absolute; inset: 0; background: var(--olive); transform: scaleX(var(--p, 0)); transform-origin: var(--origin-start); }
+
+.deck.is-pinned { padding: 0; }
+.deck.is-pinned .deck-pin {
+  --ph: clamp(250px, calc(100vh - 340px), 500px);
   position: sticky; top: 0; height: 100vh; padding-top: var(--header-h); overflow: hidden;
   display: flex; flex-direction: column; justify-content: center;
 }
-.hscroll.is-pinned .hscroll-track { --cw: clamp(230px, min(24vw, 100vh - 360px), 330px); overflow: visible; scroll-snap-type: none; will-change: transform; }
-.hscroll.is-pinned .hscroll-bar { display: block; }
+.deck.is-pinned .section-head { margin-bottom: clamp(14px, 3vh, 34px); }
+.deck.is-pinned .deck-stage { position: relative; display: block; height: calc(var(--ph) + 46px); margin: 0; padding: 0; overflow: visible; }
+.deck.is-pinned .deck-item { position: absolute; inset: 0; width: auto; border-radius: 0; overflow: visible; background: none; box-shadow: none; pointer-events: none; z-index: calc(30 - var(--i)); }
+.deck.is-pinned .deck-photo {
+  position: absolute; top: 0; inset-inline-end: clamp(20px, 9vw, 150px); width: calc(var(--ph) * .84); height: var(--ph); aspect-ratio: auto;
+  border-radius: 22px; box-shadow: 0 24px 50px -24px rgba(40, 34, 22, .55); will-change: transform; transform-origin: 50% 100%;
+}
+.deck.is-pinned .deck-info {
+  position: absolute; inset-inline-start: 0; top: 0; width: min(46%, 520px); height: var(--ph); padding: 0;
+  display: flex; flex-direction: column; justify-content: center;
+  opacity: 0; visibility: hidden; transform: translateY(22px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease), visibility 0s .25s;
+}
+.deck.is-pinned .deck-item.is-on { pointer-events: auto; }
+.deck.is-pinned .deck-item.is-on .deck-info {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .5s var(--ease) .12s, transform .5s var(--ease) .12s, visibility 0s .12s;
+}
+.deck.is-pinned .deck-num {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: clamp(8px, 2vh, 20px); direction: ltr;
+  font-family: "Figtree", sans-serif; font-size: clamp(48px, 9vh, 92px); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 1.5px var(--olive-accent);
+}
+:root[dir="rtl"] .deck.is-pinned .deck-num { justify-content: flex-end; }
+.deck.is-pinned .deck-num small { font-size: 14px; font-weight: 500; color: var(--muted); -webkit-text-stroke: 0; }
+.deck.is-pinned .deck-name { margin: 6px 0 10px; font-size: clamp(26px, 3.4vw, 50px); font-weight: var(--display-weight); line-height: 1.12; letter-spacing: var(--track); }
+:root[lang="ar"] .deck.is-pinned .deck-name { font-size: clamp(24px, 3vw, 44px); line-height: 1.5; font-weight: 500; letter-spacing: 0; }
+.deck.is-pinned .deck-detail { font-size: 15px; }
+.deck.is-pinned .deck-actions { gap: 10px; margin-top: clamp(14px, 3vh, 28px); }
+.deck.is-pinned .deck-actions .btn { display: inline-flex; }
+.deck.is-pinned .deck-actions .pc-btn { width: 46px; height: 46px; }
+.deck.is-pinned .deck-bar { display: block; }
 
 /* ---------- Olive slider / collection banner ----------
    The reference fades the photo into the olive with mask-image; masks inside
@@ -1040,8 +1088,12 @@ a.contact-tile:hover .ct-arrow { transform: translateX(calc(4px * var(--dir))); 
   .arch { max-width: 220px; width: 100%; }
   .arch-a { justify-self: end; }
   .arch-b { justify-self: start; align-self: start; margin-top: 48px; }
-  .stack-card { grid-template-columns: 1fr; }
-  .sc-media { order: -1; min-height: 220px; }
+  .panels { flex-direction: column; height: auto; }
+  .panel { flex: none; height: 66px; transition: height .7s var(--ease); }
+  .panel.is-open { height: clamp(340px, 100vw, 440px); }
+  .panel-tab { flex-direction: row; padding: 0 20px; }
+  .panel-name { writing-mode: horizontal-tb; }
+  .panel-body { width: auto; inset-inline: 0; }
   .arrival-slide, .banner-card .arrival-slide { grid-template-columns: 1fr; }
   .arrival-media, .banner-card .arrival-media { min-height: 240px; order: -1; }
   .arrival-media::after, :root[dir="rtl"] .arrival-media::after { background: linear-gradient(to top, var(--olive-2) 0, rgba(75, 86, 65, 0) 35%); }

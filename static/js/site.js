@@ -339,17 +339,26 @@
   const frames = reduceMotion ? [] : $$("[data-parallax]").map((frame) => ({ frame, img: $("img.is-photo", frame) })).filter((f) => f.img);
   // floating photos drift at their own pace (data-drift is the rate)
   const drifters = reduceMotion ? [] : $$("[data-drift]").map((el) => ({ el, rate: Number(el.dataset.drift) || 0.1 }));
-  // A row that moves sideways while the page scrolls down through it. The
-  // section is given the extra height the row needs to pass; its contents
-  // stick for that stretch (site.css, .is-pinned). Desktop only: on touch
-  // screens the row is swiped.
-  const pinned = reduceMotion ? [] : $$("[data-hscroll]").map((sec) => ({ sec, track: $("[data-hscroll-track]", sec), dist: 0 }));
-  const measurePinned = () => pinned.forEach((h) => {
+  // The deck of featured products. The section is given extra height and its
+  // contents stick for that stretch (site.css, .is-pinned); the scroll deals
+  // the photos off the pile one by one. Desktop only: on touch screens the
+  // products are a row that is swiped.
+  const TILT = [-4, 3, -2];
+  const decks = reduceMotion ? [] : $$("[data-deck]").map((sec) => ({
+    sec, dist: 0, on: -1,
+    items: $$("[data-deck-item]", sec).map((el) => ({ el, photo: $(".deck-photo", el) })),
+  })).filter((k) => k.items.length > 1);
+  const measureDecks = () => decks.forEach((k) => {
     const on = desktop.matches;
-    h.sec.classList.toggle("is-pinned", on);
-    if (!on) { h.dist = 0; h.sec.style.height = ""; h.track.style.transform = ""; return; }
-    h.dist = Math.max(0, h.track.scrollWidth - h.sec.clientWidth);
-    h.sec.style.height = `${window.innerHeight + h.dist}px`;
+    k.sec.classList.toggle("is-pinned", on);
+    if (!on) {
+      k.dist = 0; k.on = -1; k.sec.style.height = "";
+      k.items.forEach((it) => { it.photo.style.transform = ""; it.photo.style.opacity = ""; });
+      return;
+    }
+    $$("img", k.sec).forEach((img) => { img.loading = "eager"; });
+    k.dist = (k.items.length - 1) * window.innerHeight * 0.6;
+    k.sec.style.height = `${window.innerHeight + k.dist}px`;
   });
   let ticking = false;
   const frame = () => {
@@ -368,12 +377,38 @@
       const r = d.el.parentElement.getBoundingClientRect();
       d.el.style.transform = `translate3d(0, ${((r.top + r.height / 2 - vh / 2) * d.rate).toFixed(1)}px, 0)`;
     });
-    pinned.forEach((h) => {
-      if (!h.dist) return;
-      const p = clamp(-h.sec.getBoundingClientRect().top / h.dist, 0, 1);
-      // the row runs right to left in Arabic, so it slides the other way
-      h.track.style.transform = `translate3d(${(-p * h.dist * (rtl ? -1 : 1)).toFixed(1)}px, 0, 0)`;
-      h.sec.style.setProperty("--p", p.toFixed(3));
+    decks.forEach((k) => {
+      if (!k.dist) return;
+      const q = clamp(-k.sec.getBoundingClientRect().top / k.dist, 0, 1);
+      const pos = q * (k.items.length - 1);
+      const side = rtl ? -1 : 1; // dealt towards the end of the line
+      k.items.forEach((it, i) => {
+        const rel = i - pos;
+        let x = 0, y = 0, rot = 0, scale = 1, alpha = 1;
+        if (rel < 0) {
+          // dealt: off to the side, turning, and gone
+          const t = Math.min(1, -rel);
+          x = t * it.photo.offsetWidth * 1.25 * side;
+          y = -t * 30;
+          rot = t * 14 * side;
+          alpha = 1 - t * t;
+        } else {
+          // waiting in the pile: lower, smaller and a little askew
+          const d = Math.min(rel, 3);
+          y = d * 14;
+          scale = 1 - d * 0.05;
+          rot = TILT[i % TILT.length] * Math.min(rel, 1);
+          alpha = clamp(3.6 - rel, 0, 1);
+        }
+        it.photo.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        it.photo.style.opacity = alpha.toFixed(3);
+      });
+      const on = Math.round(pos);
+      if (on !== k.on) {
+        k.items.forEach((it, i) => it.el.classList.toggle("is-on", i === on));
+        k.on = on;
+      }
+      k.sec.style.setProperty("--p", q.toFixed(3));
     });
     progressEls.forEach((el) => {
       const r = el.getBoundingClientRect();
@@ -390,13 +425,13 @@
     });
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-  if (scrollTexts.length || progressEls.length || frames.length || drifters.length || pinned.length) {
-    const remeasure = () => { measurePinned(); queue(); };
+  if (scrollTexts.length || progressEls.length || frames.length || drifters.length || decks.length) {
+    const remeasure = () => { measureDecks(); queue(); };
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", remeasure);
     window.addEventListener("load", remeasure);
     desktop.addEventListener?.("change", remeasure);
-    measurePinned();
+    measureDecks();
     frame();
   }
 
@@ -433,6 +468,24 @@
       e.viewTransition.finished.finally(() => { img.style.viewTransitionName = ""; });
     });
   }
+
+  /* ---------- Home: collections as panels that open ----------
+     Pointing at a panel, focusing it or tapping it opens it and closes the
+     others. A tap on a closed panel only opens it; its link is followed
+     once it is open. */
+  $$("[data-panels]").forEach((box) => {
+    const panels = $$("[data-panel]", box);
+    const open = (p) => panels.forEach((x) => x.classList.toggle("is-open", x === p));
+    panels.forEach((p) => {
+      const tab = $(".panel-tab", p);
+      let wasOpen = true; // a keyboard "click" (Enter) has no press before it
+      p.addEventListener("pointerdown", () => { wasOpen = p.classList.contains("is-open"); }, true);
+      p.addEventListener("mouseenter", () => open(p));
+      p.addEventListener("focusin", () => open(p));
+      tab?.addEventListener("click", (e) => { if (!wasOpen) e.preventDefault(); wasOpen = true; });
+      p.addEventListener("click", () => open(p));
+    });
+  });
 
   /* ---------- Home: the collections wheel ----------
      The cards stand along the top of a large circle. `pos` is the card at
