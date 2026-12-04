@@ -337,8 +337,20 @@
   const SCALE = 1.14;
   const desktop = window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)");
   const frames = reduceMotion ? [] : $$("[data-parallax]").map((frame) => ({ frame, img: $("img.is-photo", frame) })).filter((f) => f.img);
-  // the hero photo grows from a panel to the full width of the page
-  const expanders = reduceMotion ? [] : $$("[data-expand]");
+  // floating photos drift at their own pace (data-drift is the rate)
+  const drifters = reduceMotion ? [] : $$("[data-drift]").map((el) => ({ el, rate: Number(el.dataset.drift) || 0.1 }));
+  // A row that moves sideways while the page scrolls down through it. The
+  // section is given the extra height the row needs to pass; its contents
+  // stick for that stretch (site.css, .is-pinned). Desktop only: on touch
+  // screens the row is swiped.
+  const pinned = reduceMotion ? [] : $$("[data-hscroll]").map((sec) => ({ sec, track: $("[data-hscroll-track]", sec), dist: 0 }));
+  const measurePinned = () => pinned.forEach((h) => {
+    const on = desktop.matches;
+    h.sec.classList.toggle("is-pinned", on);
+    if (!on) { h.dist = 0; h.sec.style.height = ""; h.track.style.transform = ""; return; }
+    h.dist = Math.max(0, h.track.scrollWidth - h.sec.clientWidth);
+    h.sec.style.height = `${window.innerHeight + h.dist}px`;
+  });
   let ticking = false;
   const frame = () => {
     ticking = false;
@@ -350,10 +362,18 @@
       t.words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
       t.lit = lit;
     });
-    expanders.forEach((el) => {
-      if (!desktop.matches) { el.style.removeProperty("--e"); return; }
-      const top = el.getBoundingClientRect().top - (header?.offsetHeight || 0);
-      el.style.setProperty("--e", clamp(1 - top / (vh * 0.55), 0, 1).toFixed(3));
+    drifters.forEach((d) => {
+      if (!desktop.matches) { d.el.style.transform = ""; return; }
+      // measured on the parent: the element's own box moves with the drift
+      const r = d.el.parentElement.getBoundingClientRect();
+      d.el.style.transform = `translate3d(0, ${((r.top + r.height / 2 - vh / 2) * d.rate).toFixed(1)}px, 0)`;
+    });
+    pinned.forEach((h) => {
+      if (!h.dist) return;
+      const p = clamp(-h.sec.getBoundingClientRect().top / h.dist, 0, 1);
+      // the row runs right to left in Arabic, so it slides the other way
+      h.track.style.transform = `translate3d(${(-p * h.dist * (rtl ? -1 : 1)).toFixed(1)}px, 0, 0)`;
+      h.sec.style.setProperty("--p", p.toFixed(3));
     });
     progressEls.forEach((el) => {
       const r = el.getBoundingClientRect();
@@ -370,10 +390,13 @@
     });
   };
   const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-  if (scrollTexts.length || progressEls.length || frames.length || expanders.length) {
+  if (scrollTexts.length || progressEls.length || frames.length || drifters.length || pinned.length) {
+    const remeasure = () => { measurePinned(); queue(); };
     window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    desktop.addEventListener?.("change", queue);
+    window.addEventListener("resize", remeasure);
+    window.addEventListener("load", remeasure);
+    desktop.addEventListener?.("change", remeasure);
+    measurePinned();
     frame();
   }
 
@@ -411,23 +434,155 @@
     });
   }
 
-  /* ---------- Home: the collections index ----------
-     The photo of the row under the pointer, or with keyboard focus, wipes
-     into the frame beside the list, and the counter follows. */
-  $$("[data-index]").forEach((root) => {
-    const rows = $$("[data-index-row]", root);
-    const slides = $$("[data-index-slide]", root);
-    const count = $("[data-index-count]", root);
-    const two = (n) => String(n).padStart(2, "0");
-    const show = (i) => {
-      slides.forEach((slide, k) => slide.classList.toggle("is-active", k === i));
-      if (count) count.textContent = `${two(i + 1)} / ${two(rows.length)}`;
+  /* ---------- Home: the collections wheel ----------
+     The cards stand along the top of a large circle. `pos` is the card at
+     the top, as a fraction while it turns; each card's angle is its distance
+     from `pos` times the step between cards, wrapped so the row has no end.
+     It drifts on its own, follows a drag with some momentum, then settles
+     on the nearest card. A drag never counts as a click on a card. */
+  $$("[data-wheel]").forEach((wheel) => {
+    const items = $$(".wheel-item", wheel);
+    const n = items.length;
+    if (n < 3) return;
+    const side = rtl ? -1 : 1; // the next card is to the left in Arabic
+    let pos = -1.4, target = 0, vel = 0, step = 12, perStep = 200;
+    let drag = null, dragged = false, hover = false, visible = true, last = 0;
+    const measure = () => {
+      const cw = items[0].offsetWidth || 200;
+      const R = clamp(window.innerWidth * 0.95, 760, 1700);
+      wheel.style.setProperty("--R", `${R}px`);
+      perStep = cw * 1.14;
+      step = 2 * Math.asin(perStep / (2 * R)) * 180 / Math.PI;
     };
-    rows.forEach((row, i) => {
-      row.addEventListener("mouseenter", () => show(i));
-      row.addEventListener("focus", () => show(i));
+    const render = () => items.forEach((el, i) => {
+      let d = (((i - pos) % n) + n) % n;
+      if (d > n / 2) d -= n;
+      const far = Math.abs(d);
+      el.style.setProperty("--a", `${(d * step * side).toFixed(3)}deg`);
+      el.style.opacity = String(1 - Math.min(far * 0.12, 0.5));
+      el.style.zIndex = String(100 - Math.round(far * 10));
+      el.style.visibility = far > n / 2 - 0.6 ? "hidden" : "";
+      el.classList.toggle("is-center", far < 0.5);
     });
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      if (!drag) {
+        if (target !== null) {
+          pos += (target - pos) * Math.min(1, dt * 5);
+          if (Math.abs(target - pos) < 0.002) { pos = target; target = null; }
+        } else if (Math.abs(vel) > 0.05) {
+          pos += vel * dt;
+          vel *= Math.pow(0.04, dt);
+          if (Math.abs(vel) <= 0.05) { vel = 0; target = Math.round(pos); }
+        } else if (!hover && !reduceMotion) {
+          pos += dt * 0.14;
+        }
+      }
+      render();
+      if (visible) requestAnimationFrame(tick);
+    };
+    const turnTo = (t) => { vel = 0; if (reduceMotion) { pos = t; target = null; render(); } else target = t; };
+
+    $$("[data-wheel-step]", wheel).forEach((btn) => btn.addEventListener("click", () => {
+      turnTo(Math.round(target ?? pos) + Number(btn.dataset.wheelStep));
+    }));
+    // Keyboard: the card that takes focus comes to the top. Not for a mouse
+    // press, which also focuses the link: it sent the wheel back to the
+    // pressed card and cancelled the drag that followed.
+    items.forEach((el, i) => $("a", el)?.addEventListener("focus", (e) => {
+      if (!e.target.matches(":focus-visible")) return;
+      let d = (((i - pos) % n) + n) % n;
+      if (d > n / 2) d -= n;
+      turnTo(Math.round(pos + d));
+    }));
+    wheel.addEventListener("pointerdown", (e) => {
+      dragged = false;
+      if ((e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button")) return;
+      drag = { x: e.clientX, pos, id: e.pointerId, lastX: e.clientX, lastT: performance.now() };
+      target = null; vel = 0;
+    });
+    wheel.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!dragged && Math.abs(dx) > 6) {
+        dragged = true;
+        wheel.setPointerCapture(drag.id);
+        wheel.classList.add("is-dragging");
+      }
+      if (!dragged) return;
+      pos = drag.pos - (dx / perStep) * side;
+      const now = performance.now();
+      const dt = (now - drag.lastT) / 1000;
+      if (dt > 0.008) {
+        vel = -((e.clientX - drag.lastX) / perStep) * side / dt;
+        drag.lastX = e.clientX; drag.lastT = now;
+      }
+    });
+    const release = () => {
+      if (!drag) return;
+      drag = null;
+      wheel.classList.remove("is-dragging");
+      target = null;
+      vel = clamp(vel, -9, 9);
+      if (Math.abs(vel) <= 0.05) target = Math.round(pos);
+    };
+    wheel.addEventListener("pointerup", release);
+    wheel.addEventListener("pointercancel", release);
+    // capture phase: runs before the link is followed
+    wheel.addEventListener("click", (e) => {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; }
+    }, true);
+    wheel.addEventListener("dragstart", (e) => e.preventDefault());
+    wheel.addEventListener("mouseenter", () => { hover = true; });
+    wheel.addEventListener("mouseleave", () => { hover = false; });
+    window.addEventListener("resize", () => { measure(); render(); });
+
+    // every card can come round at any moment: do not wait for the browser to
+    // decide a turned or hidden card is near the screen
+    $$("img", wheel).forEach((img) => { img.loading = "eager"; });
+    wheel.classList.add("is-live");
+    measure();
+    if (reduceMotion) { pos = 0; target = null; }
+    render();
+    // it turns only while it is on screen
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        const was = visible;
+        visible = entry.isIntersecting;
+        if (visible && !was) { last = performance.now(); requestAnimationFrame(tick); }
+      }).observe(wheel);
+    }
+    last = performance.now();
+    requestAnimationFrame(tick);
   });
+
+  /* ---------- A label that follows the pointer ----------
+     Over an element with data-cursor (the wheel: "Drag"), on desktop. It
+     trails the pointer a little, and hides over buttons. */
+  if (!reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches && $("[data-cursor]")) {
+    const tip = document.createElement("div");
+    tip.className = "cursor-tip";
+    tip.setAttribute("aria-hidden", "true");
+    document.body.append(tip);
+    let tx = 0, ty = 0, x = 0, y = 0, on = false, running = false;
+    const follow = () => {
+      x += (tx - x) * 0.2;
+      y += (ty - y) * 0.2;
+      tip.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      if (on || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) requestAnimationFrame(follow);
+      else running = false;
+    };
+    document.addEventListener("mousemove", (e) => {
+      tx = e.clientX; ty = e.clientY;
+      const host = e.target.closest?.("[data-cursor]");
+      const show = Boolean(host) && !e.target.closest("button");
+      if (show && !on) { x = tx; y = ty; tip.textContent = host.dataset.cursor; }
+      on = show;
+      tip.classList.toggle("is-on", show);
+      if (!running) { running = true; requestAnimationFrame(follow); }
+    }, { passive: true });
+  }
 
   /* ---------- Products page: filter by collection, kept in ?c= ---------- */
   const grid = $("[data-filter-grid]");

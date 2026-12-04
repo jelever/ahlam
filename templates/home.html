@@ -1,129 +1,67 @@
 {% extends 'base.html' %}
-{% block preload %}{{ preload(hero_image or hero.images[0].src, '100vw') }}{% endblock %}
 {% block main %}
-{# collections whose cover is a real photo suit the full-bleed frames below;
-   white cut-outs go to the cards, which show them whole #}
+{# collections whose cover is a real photo suit the large frames below;
+   white cut-outs are shown whole wherever they appear #}
 {% set photo_colls = collections | rejectattr('cover', 'is_cutout') | list %}
-{% set card_c = photo_colls[0] if photo_colls else collections[0] %}
-{% set pills = photo_colls[1:3] %}
+{% set arches = photo_colls[1:3] %}
 
-{# The slogan fills the width, with two collection photos set into it like
-   words (site.js brings the words in one by one). Under it the photo is a
-   panel that grows to the full width of the page as it is scrolled. #}
+{# The hero is an olive hall. The slogan arrives word by word (site.js), and
+   under it the collections stand on a wheel: arch-shaped cards along the top
+   of a large circle that turns slowly on its own and can be dragged, swiped
+   or stepped with the arrows. Without the script it is a row that scrolls
+   sideways. #}
 <section class="hero" id="top">
-  <div class="container">
-    {{ m.eyebrow(site.legal_name[lang], 'load-in', '.1s') }}
+  <div class="container hero-inner">
+    {{ m.eyebrow(site.legal_name[lang], 'light load-in', '.1s') }}
     <h1 class="hero-title" data-split style="--d:.2s">
-      <span class="line">{{ t.hero_l1 }}{% if pills %}<span class="hero-pill" style="--pd:.75s" aria-hidden="true">{{ m.picture(pills[0].cover, '', sizes='240px', lazy=False) }}</span>{% endif %}</span>
-      <span class="line">{{ t.hero_l2 }}</span>
-      <span class="line accent">{% if pills | length > 1 %}<span class="hero-pill" style="--pd:.95s" aria-hidden="true">{{ m.picture(pills[1].cover, '', sizes='240px', lazy=False) }}</span>{% endif %}{{ t.hero_l3 }}</span>
+      <span class="line">{{ t.hero_l1 }}</span>
+      <span class="line">{{ t.hero_l2 }} <span class="accent">{{ t.hero_l3 }}</span></span>
     </h1>
     <div class="hero-foot">
-      <p class="hero-text load-in" style="--d:.8s">{{ t.hero_lead }}</p>
-      <div class="hero-foot-end">
-        <p class="hero-note load-in" style="--d:.88s">{{ m.icon('i-list') }}<span>{{ t.hero_note }}</span></p>
-        <div class="hero-ctas load-in" style="--d:.96s">
-          <a href="{{ url('/products/') }}" class="btn btn-dark">{{ t.browse_products }} {{ m.icon('i-arrow') }}</a>
-          <a href="{{ m.enquire_href() }}"{{ m.ext() }} class="play-link"><span class="play-circle">{{ m.icon('i-chat') }}</span>{{ t.hero_enquire }}</a>
-        </div>
-      </div>
+      <p class="hero-text load-in" style="--d:.7s">{{ t.hero_lead }}</p>
+      <p class="hero-note load-in" style="--d:.78s">{{ m.icon('i-list') }}<span>{{ t.hero_note }}</span></p>
+    </div>
+    <div class="hero-ctas load-in" style="--d:.86s">
+      <a href="{{ url('/products/') }}" class="btn btn-light">{{ t.browse_products }} {{ m.icon('i-arrow') }}</a>
+      <a href="{{ m.enquire_href() }}"{{ m.ext() }} class="play-link"><span class="play-circle">{{ m.icon('i-chat') }}</span>{{ t.hero_enquire }}</a>
     </div>
   </div>
-  <div class="hero-stage" data-expand>
-    <div class="hero-frame" data-parallax>
-      <div class="hero-rise"><div class="hero-zoom">{{ m.picture(hero_image or hero.images[0].src, L(hero.name), sizes='100vw', lazy=False) }}</div></div>
-    </div>
-    <a href="{{ url('/collections/' ~ card_c.slug ~ '/') }}" class="collection-card">
-      <span class="cc-copy">
-        <span class="cc-kicker">{{ t.hero_card_kicker }}</span>
-        <span class="cc-title">{{ L(card_c.name) }}</span>
-        <span class="cc-link">{{ t.browse_collection }} {{ m.icon('i-arrow') }}</span>
-      </span>
-      <span class="cc-img">{{ m.picture(card_c.cover, '', sizes='96px') }}</span>
-    </a>
-  </div>
-</section>
-
-{# the collections as a moving line: the second row repeats the first for a
-   seamless loop, and is hidden from assistive technology and the keyboard #}
-<nav class="marquee" aria-label="{{ t.nav_collections }}">
-  <div class="marquee-track">
-    {% for copy in [0, 1] %}
-    <ul class="marquee-row"{% if copy %} aria-hidden="true"{% endif %}>
-      {% for c in collections %}<li><a href="{{ url('/collections/' ~ c.slug ~ '/') }}"{% if copy %} tabindex="-1"{% endif %}>{{ L(c.name) }}</a>{{ m.icon('i-dot') }}</li>{% endfor %}
-    </ul>
-    {% endfor %}
-  </div>
-</nav>
-
-{# an olive band: the words light up as the paragraph crosses the screen #}
-<section class="statement">
-  <div class="container statement-grid">
-    <div class="statement-side" data-reveal>
-      {{ m.eyebrow(t.about_eyebrow, 'light') }}
-      {{ m.text_link(site.name[lang], url('/about/'), 'light') }}
-    </div>
-    <p class="statement-text" data-scroll-words>{{ t.partners_text }}</p>
-    {{ m.points() }}
-  </div>
-</section>
-
-{# The collections as an index: the names set large, one to a row. On
-   desktop the photo of the row under the pointer (or keyboard focus) wipes
-   into the frame that stays beside the list; on phones each row carries its
-   own small photo. #}
-<section class="section">
-  <div class="container index-grid" data-index>
-    <div class="rooms-intro index-head" data-reveal>
-      {{ m.eyebrow(t.nav_collections) }}
-      <h2 class="h2" data-split>{{ t.collections_title }}</h2>
-      <p class="muted">{{ t.collections_eyebrow }}</p>
-      {{ m.text_link(t.all_collections, url('/collections/')) }}
-    </div>
-    <ol class="index-list" data-reveal-group>
+  <div class="wheel" data-wheel data-cursor="{{ t.drag }}" role="group" aria-label="{{ t.collections_title }}">
+    <ul class="wheel-ring">
       {% for c in collections %}
-      <li data-reveal>
-        <a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="index-row" data-index-row>
-          <span class="ix-num" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
-          <span class="ix-thumb">{{ m.picture(c.cover, '', sizes='64px') }}</span>
-          <span class="ix-text"><span class="ix-name">{{ L(c.name) }}</span><span class="ix-count">{{ m.count(c) }}</span></span>
-          <span class="ix-arrow">{{ m.icon('i-arrow') }}</span>
+      <li class="wheel-item">
+        <a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="wheel-card" draggable="false">
+          {{ m.picture(c.cover, '', sizes='(max-width: 640px) 46vw, 250px') }}
+          <span class="wheel-label"><strong>{{ L(c.name) }}</strong><small>{{ m.count(c) }}</small></span>
         </a>
       </li>
       {% endfor %}
-    </ol>
-    <div class="index-preview" data-reveal aria-hidden="true">
-      {% for c in collections %}
-      <div class="ip-slide{% if loop.first %} is-active{% endif %}" data-index-slide>{{ m.picture(c.cover, '', sizes='480px') }}</div>
-      {% endfor %}
-      <span class="ip-count" data-index-count>01 / {{ '%02d' | format(collections | length) }}</span>
+    </ul>
+    <div class="wheel-nav">
+      <button class="round-btn outline-light" type="button" data-wheel-step="-1" aria-label="{{ t.prev }}">{{ m.icon('i-chev-l') }}</button>
+      <button class="round-btn outline-light" type="button" data-wheel-step="1" aria-label="{{ t.next }}">{{ m.icon('i-chev-r') }}</button>
     </div>
   </div>
 </section>
 
-{# one product from the catalogue #}
-{% set fp = featured[0] %}
-<section class="section">
-  <div class="container spot">
-    <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="spot-media" data-reveal="wipe" data-parallax tabindex="-1" aria-hidden="true">{{ m.picture(fp.images[0].src, '', sizes='(max-width: 900px) 100vw, 680px') }}</a>
-    <div class="spot-copy" data-reveal>
-      {{ m.eyebrow(t.crafted_eyebrow) }}
-      <h2 class="h2" data-split>{{ L(fp.name) }}</h2>
-      <a class="spot-coll" href="{{ url('/collections/' ~ fp.coll.slug ~ '/') }}">{{ L(fp.coll.name) }}</a>
-      <dl class="mini-specs">
-        {% for key, value in fp.fields[:3] %}<div><dt>{{ t['field_' ~ key] }}</dt><dd><bdi>{{ L(value) }}</bdi></dd></div>{% endfor %}
-      </dl>
-      <div class="spot-btns">
-        <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="btn btn-dark">{{ t.view_product }} {{ m.icon('i-arrow') }}</a>
-        <a href="{{ m.enquire_href(fp) }}"{{ m.ext() }} class="text-link">{{ t.enquire_short }} {{ m.icon('i-arrow') }}</a>
-      </div>
+{# what the company offers: the words darken as the paragraph crosses the
+   screen, between two arch photos that drift at their own pace #}
+<section class="statement">
+  <div class="container statement-grid">
+    {% if arches %}<div class="arch arch-a" data-drift=".1" data-parallax aria-hidden="true">{{ m.picture(arches[0].cover, '', sizes='260px') }}</div>{% endif %}
+    <div class="statement-center">
+      {{ m.eyebrow(t.about_eyebrow) }}
+      <p class="statement-text" data-scroll-words>{{ t.partners_text }}</p>
+      {{ m.text_link(site.name[lang], url('/about/')) }}
     </div>
+    {% if arches | length > 1 %}<div class="arch arch-b" data-drift="-.1" data-parallax aria-hidden="true">{{ m.picture(arches[1].cover, '', sizes='260px') }}</div>{% endif %}
+    {{ m.points() }}
   </div>
 </section>
 
 {# three collections as cards that stack: each one stops under the header and
    the next slides up over it #}
-{% set stack = (photo_colls | reject('equalto', card_c) | list)[:3] %}
+{% set stack = photo_colls[:3] %}
 {% if stack %}
 <section class="section-tight">
   <div class="container stack">
@@ -143,14 +81,23 @@
 </section>
 {% endif %}
 
-{{ m.steps() }}
-
-<section class="section featured-section">
-  <div class="container">
-    {{ m.section_head(t.catalogue_eyebrow, t.featured_title, url('/products/'), t.all_products) }}
-    {{ m.product_grid(featured, 'is-offset') }}
+{# Featured products in one row. On desktop the section holds still while
+   the row moves sideways with the scroll (site.js); on touch screens, and
+   without the script, the row is swiped. #}
+<section class="hscroll" data-hscroll>
+  <div class="hscroll-pin">
+    <div class="container">
+      {{ m.section_head(t.catalogue_eyebrow, t.featured_title, url('/products/'), t.all_products) }}
+    </div>
+    <div class="hscroll-track" data-hscroll-track data-reveal-group>
+      {% for p in featured %}{{ m.product_card(p) }}{% endfor %}
+      <a class="hscroll-end" href="{{ url('/products/') }}"><span class="ix-arrow">{{ m.icon('i-arrow') }}</span><span>{{ t.all_products }}</span></a>
+    </div>
+    <div class="container"><div class="hscroll-bar" aria-hidden="true"></div></div>
   </div>
 </section>
+
+{{ m.steps() }}
 
 {# the paragraph is the statement above on this page: the panel keeps its title #}
 {{ m.partners(text=False) }}
