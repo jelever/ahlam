@@ -28,7 +28,9 @@
   <meta name="twitter:image" content="{{ og_image }}">
   <meta name="theme-color" content="#3d4633">
   <meta name="color-scheme" content="light">
-  <script>document.documentElement.classList.add('js');</script>
+  {# .js: the script will run, so content may wait for its reveal. .intro: the
+     first page of a visit, where the header items drop in one by one. #}
+  <script>(function(d){d.classList.add('js');try{if(!sessionStorage.getItem('ahlamIntro')){d.classList.add('intro');sessionStorage.setItem('ahlamIntro','1')}}catch(e){}})(document.documentElement);</script>
   <link rel="icon" href="{{ asset('static/brand/favicon/favicon.ico') }}" sizes="32x32">
   <link rel="icon" href="{{ asset('static/brand/favicon/favicon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ asset('static/brand/favicon/apple-touch-icon.png') }}">
@@ -140,6 +142,8 @@
         {% endfor %}
       </div>
     </div>
+    {# the name set large, as decoration: the logo above already names the company #}
+    <p class="footer-mark" data-split aria-hidden="true">{{ site.name[lang] }}</p>
     <div class="footer-bottom">
       <p>© <span data-year>{{ year }}</span> {{ site.legal_name[lang] }}. {{ t.footer_rights }}</p>
       <div class="footer-legal">

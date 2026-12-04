@@ -1,114 +1,144 @@
 {% extends 'base.html' %}
-{% block preload %}{{ preload(hero_image or hero.images[0].src, '(max-width: 900px) 100vw, 60vw') }}{% endblock %}
+{% block preload %}{{ preload(hero_image or hero.images[0].src, '100vw') }}{% endblock %}
 {% block main %}
 {# collections whose cover is a real photo suit the full-bleed frames below;
    white cut-outs go to the cards, which show them whole #}
 {% set photo_colls = collections | rejectattr('cover', 'is_cutout') | list %}
 {% set card_c = photo_colls[0] if photo_colls else collections[0] %}
+{% set pills = photo_colls[1:3] %}
 
+{# The slogan fills the width, with two collection photos set into it like
+   words (site.js brings the words in one by one). Under it the photo is a
+   panel that grows to the full width of the page as it is scrolled. #}
 <section class="hero" id="top">
-  <div class="hero-grid">
-    <div class="hero-copy">
-      {{ m.eyebrow(site.legal_name[lang], 'load-in', '.1s') }}
-      <h1 class="hero-title">
-        <span class="line"><span class="load-in" style="--d:.2s">{{ t.hero_l1 }}</span></span>
-        <span class="line"><span class="load-in" style="--d:.32s">{{ t.hero_l2 }}</span></span>
-        <span class="line accent"><span class="load-in" style="--d:.44s">{{ t.hero_l3 }}</span></span>
-      </h1>
-      <p class="hero-text load-in" style="--d:.6s">{{ t.hero_lead }}</p>
-      <p class="hero-note load-in" style="--d:.66s">{{ m.icon('i-list') }}<span>{{ t.hero_note }}</span></p>
-      <div class="hero-ctas load-in" style="--d:.72s">
-        <a href="{{ url('/products/') }}" class="btn btn-dark">{{ t.browse_products }} {{ m.icon('i-arrow') }}</a>
-        <a href="{{ m.enquire_href() }}"{{ m.ext() }} class="play-link"><span class="play-circle">{{ m.icon('i-chat') }}</span>{{ t.hero_enquire }}</a>
-      </div>
-      <div class="hero-ranges load-in" style="--d:.86s">
-        <p>{{ t.hero_ranges }}</p>
-        <div class="range-chips">
-          {% for c in collections %}<a class="chip" href="{{ url('/collections/' ~ c.slug ~ '/') }}">{{ L(c.name) }}</a>{% endfor %}
+  <div class="container">
+    {{ m.eyebrow(site.legal_name[lang], 'load-in', '.1s') }}
+    <h1 class="hero-title" data-split style="--d:.2s">
+      <span class="line">{{ t.hero_l1 }}{% if pills %}<span class="hero-pill" style="--pd:.75s" aria-hidden="true">{{ m.picture(pills[0].cover, '', sizes='240px', lazy=False) }}</span>{% endif %}</span>
+      <span class="line">{{ t.hero_l2 }}</span>
+      <span class="line accent">{% if pills | length > 1 %}<span class="hero-pill" style="--pd:.95s" aria-hidden="true">{{ m.picture(pills[1].cover, '', sizes='240px', lazy=False) }}</span>{% endif %}{{ t.hero_l3 }}</span>
+    </h1>
+    <div class="hero-foot">
+      <p class="hero-text load-in" style="--d:.8s">{{ t.hero_lead }}</p>
+      <div class="hero-foot-end">
+        <p class="hero-note load-in" style="--d:.88s">{{ m.icon('i-list') }}<span>{{ t.hero_note }}</span></p>
+        <div class="hero-ctas load-in" style="--d:.96s">
+          <a href="{{ url('/products/') }}" class="btn btn-dark">{{ t.browse_products }} {{ m.icon('i-arrow') }}</a>
+          <a href="{{ m.enquire_href() }}"{{ m.ext() }} class="play-link"><span class="play-circle">{{ m.icon('i-chat') }}</span>{{ t.hero_enquire }}</a>
         </div>
       </div>
     </div>
-    <div class="hero-media">
-      <div class="hero-img-wrap" data-parallax>{{ m.picture(hero_image or hero.images[0].src, L(hero.name), sizes='(max-width: 900px) 100vw, 60vw', lazy=False) }}</div>
-      <a href="{{ url('/collections/' ~ card_c.slug ~ '/') }}" class="collection-card">
-        <span class="cc-copy">
-          <span class="cc-kicker">{{ t.hero_card_kicker }}</span>
-          <span class="cc-title">{{ L(card_c.name) }}</span>
-          <span class="cc-link">{{ t.browse_collection }} {{ m.icon('i-arrow') }}</span>
-        </span>
-        <span class="cc-img">{{ m.picture(card_c.cover, '', sizes='96px') }}</span>
-      </a>
+  </div>
+  <div class="hero-stage" data-expand>
+    <div class="hero-frame" data-parallax>
+      <div class="hero-rise"><div class="hero-zoom">{{ m.picture(hero_image or hero.images[0].src, L(hero.name), sizes='100vw', lazy=False) }}</div></div>
     </div>
+    <a href="{{ url('/collections/' ~ card_c.slug ~ '/') }}" class="collection-card">
+      <span class="cc-copy">
+        <span class="cc-kicker">{{ t.hero_card_kicker }}</span>
+        <span class="cc-title">{{ L(card_c.name) }}</span>
+        <span class="cc-link">{{ t.browse_collection }} {{ m.icon('i-arrow') }}</span>
+      </span>
+      <span class="cc-img">{{ m.picture(card_c.cover, '', sizes='96px') }}</span>
+    </a>
   </div>
 </section>
 
-{{ m.feature_strip() }}
+{# the collections as a moving line: the second row repeats the first for a
+   seamless loop, and is hidden from assistive technology and the keyboard #}
+<nav class="marquee" aria-label="{{ t.nav_collections }}">
+  <div class="marquee-track">
+    {% for copy in [0, 1] %}
+    <ul class="marquee-row"{% if copy %} aria-hidden="true"{% endif %}>
+      {% for c in collections %}<li><a href="{{ url('/collections/' ~ c.slug ~ '/') }}"{% if copy %} tabindex="-1"{% endif %}>{{ L(c.name) }}</a>{{ m.icon('i-dot') }}</li>{% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</nav>
 
-<section class="rooms section">
-  <div class="container rooms-grid">
-    <div class="rooms-intro" data-reveal>
+{# an olive band: the words light up as the paragraph crosses the screen #}
+<section class="statement">
+  <div class="container statement-grid">
+    <div class="statement-side" data-reveal>
+      {{ m.eyebrow(t.about_eyebrow, 'light') }}
+      {{ m.text_link(site.name[lang], url('/about/'), 'light') }}
+    </div>
+    <p class="statement-text" data-scroll-words>{{ t.partners_text }}</p>
+    {{ m.points() }}
+  </div>
+</section>
+
+{# The collections as an index: the names set large, one to a row. On
+   desktop the photo of the row under the pointer (or keyboard focus) wipes
+   into the frame that stays beside the list; on phones each row carries its
+   own small photo. #}
+<section class="section">
+  <div class="container index-grid" data-index>
+    <div class="rooms-intro index-head" data-reveal>
       {{ m.eyebrow(t.nav_collections) }}
-      <h2 class="h2">{{ t.collections_title }}</h2>
+      <h2 class="h2" data-split>{{ t.collections_title }}</h2>
       <p class="muted">{{ t.collections_eyebrow }}</p>
       {{ m.text_link(t.all_collections, url('/collections/')) }}
     </div>
-    <div class="room-cards" data-reveal-group>
-      {% for c in collections %}{{ m.coll_card(c) }}{% endfor %}
+    <ol class="index-list" data-reveal-group>
+      {% for c in collections %}
+      <li data-reveal>
+        <a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="index-row" data-index-row>
+          <span class="ix-num" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>
+          <span class="ix-thumb">{{ m.picture(c.cover, '', sizes='64px') }}</span>
+          <span class="ix-text"><span class="ix-name">{{ L(c.name) }}</span><span class="ix-count">{{ m.count(c) }}</span></span>
+          <span class="ix-arrow">{{ m.icon('i-arrow') }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="index-preview" data-reveal aria-hidden="true">
+      {% for c in collections %}
+      <div class="ip-slide{% if loop.first %} is-active{% endif %}" data-index-slide>{{ m.picture(c.cover, '', sizes='480px') }}</div>
+      {% endfor %}
+      <span class="ip-count" data-index-count>01 / {{ '%02d' | format(collections | length) }}</span>
     </div>
   </div>
 </section>
 
+{# one product from the catalogue #}
 {% set fp = featured[0] %}
-<section class="section-tight">
-  <div class="container">
-    <div class="crafted" data-reveal>
-      <div class="crafted-copy">
-        {{ m.eyebrow(t.crafted_eyebrow) }}
-        <h2 class="h2">{{ L(fp.coll.name) }}</h2>
-        <p class="muted">{{ L(fp.coll.summary) }}</p>
-        {{ m.text_link(t.browse_collection, url('/collections/' ~ fp.coll.slug ~ '/')) }}
-      </div>
-      <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="crafted-media" tabindex="-1" aria-hidden="true">{{ m.picture(fp.images[0].src, '', sizes='(max-width: 640px) 100vw, 440px') }}</a>
-      <div class="crafted-product">
-        <h3 class="product-name">{{ L(fp.name) }}</h3>
-        <dl class="mini-specs">
-          {% for key, value in fp.fields[:3] %}<div><dt>{{ t['field_' ~ key] }}</dt><dd><bdi>{{ L(value) }}</bdi></dd></div>{% endfor %}
-        </dl>
-        <div class="crafted-btns">
-          <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="btn btn-dark">{{ t.view_product }} {{ m.icon('i-arrow') }}</a>
-          <a href="{{ m.enquire_href(fp) }}"{{ m.ext() }} class="text-link">{{ t.enquire_short }} {{ m.icon('i-arrow') }}</a>
-        </div>
+<section class="section">
+  <div class="container spot">
+    <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="spot-media" data-reveal="wipe" data-parallax tabindex="-1" aria-hidden="true">{{ m.picture(fp.images[0].src, '', sizes='(max-width: 900px) 100vw, 680px') }}</a>
+    <div class="spot-copy" data-reveal>
+      {{ m.eyebrow(t.crafted_eyebrow) }}
+      <h2 class="h2" data-split>{{ L(fp.name) }}</h2>
+      <a class="spot-coll" href="{{ url('/collections/' ~ fp.coll.slug ~ '/') }}">{{ L(fp.coll.name) }}</a>
+      <dl class="mini-specs">
+        {% for key, value in fp.fields[:3] %}<div><dt>{{ t['field_' ~ key] }}</dt><dd><bdi>{{ L(value) }}</bdi></dd></div>{% endfor %}
+      </dl>
+      <div class="spot-btns">
+        <a href="{{ url('/products/' ~ fp.slug ~ '/') }}" class="btn btn-dark">{{ t.view_product }} {{ m.icon('i-arrow') }}</a>
+        <a href="{{ m.enquire_href(fp) }}"{{ m.ext() }} class="text-link">{{ t.enquire_short }} {{ m.icon('i-arrow') }}</a>
       </div>
     </div>
   </div>
 </section>
 
-{% set slides = (photo_colls | reject('equalto', card_c) | list)[:3] %}
-{% if slides %}
+{# three collections as cards that stack: each one stops under the header and
+   the next slides up over it #}
+{% set stack = (photo_colls | reject('equalto', card_c) | list)[:3] %}
+{% if stack %}
 <section class="section-tight">
-  <div class="container">
-    <div class="arrival" data-slider="arrival" data-reveal>
-      <div class="arrival-slides">
-        {% for c in slides %}
-        <div class="arrival-slide{% if loop.first %} is-active{% endif %}"{% if not loop.first %} aria-hidden="true"{% endif %}>
-          <div class="arrival-copy">
-            {{ m.eyebrow(m.count(c), 'light') }}
-            <h2 class="h2">{{ L(c.name) }}</h2>
-            <p>{{ L(c.summary) }}</p>
-            {{ m.text_link(t.browse_collection, url('/collections/' ~ c.slug ~ '/'), 'light') }}
-          </div>
-          <div class="arrival-media">{{ m.picture(c.cover, '', sizes='(max-width: 900px) 100vw, 760px') }}</div>
-        </div>
-        {% endfor %}
+  <div class="container stack">
+    {% for c in stack %}
+    <article class="stack-card" style="--n:{{ loop.index0 }}">
+      <div class="sc-copy">
+        <span class="sc-num" aria-hidden="true">{{ '%02d' | format(loop.index) }} / {{ '%02d' | format(stack | length) }}</span>
+        {{ m.eyebrow(m.count(c), 'light') }}
+        <h2 class="h2">{{ L(c.name) }}</h2>
+        <p>{{ L(c.summary) }}</p>
+        {{ m.text_link(t.browse_collection, url('/collections/' ~ c.slug ~ '/'), 'light') }}
       </div>
-      {% if slides | length > 1 %}
-      <div class="arrival-arrows">
-        <button class="round-btn outline-light" type="button" data-prev aria-label="{{ t.prev }}">{{ m.icon('i-chev-l') }}</button>
-        <button class="round-btn outline-light" type="button" data-next aria-label="{{ t.next }}">{{ m.icon('i-chev-r') }}</button>
-      </div>
-      <div class="arrival-dots" data-dots></div>
-      {% endif %}
-    </div>
+      <a class="sc-media" href="{{ url('/collections/' ~ c.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ m.picture(c.cover, '', sizes='(max-width: 900px) 100vw, 720px') }}</a>
+    </article>
+    {% endfor %}
   </div>
 </section>
 {% endif %}
@@ -118,9 +148,10 @@
 <section class="section featured-section">
   <div class="container">
     {{ m.section_head(t.catalogue_eyebrow, t.featured_title, url('/products/'), t.all_products) }}
-    {{ m.product_grid(featured) }}
+    {{ m.product_grid(featured, 'is-offset') }}
   </div>
 </section>
 
-{{ m.partners() }}
+{# the paragraph is the statement above on this page: the panel keeps its title #}
+{{ m.partners(text=False) }}
 {% endblock %}

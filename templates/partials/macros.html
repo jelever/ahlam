@@ -125,15 +125,15 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 <div class="section-head {{ cls }}" data-reveal>
   <div>
     {{ eyebrow(eyebrow_text) }}
-    <h2 class="h2">{{ title }}</h2>
+    <h2 class="h2" data-split>{{ title }}</h2>
   </div>
   {% if href %}{{ text_link(link_text, href) }}{% endif %}
 </div>
 {%- endmacro %}
 
 {# Collection card (the reference's room card) #}
-{% macro coll_card(c) -%}
-<a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="room-card" data-reveal>
+{% macro coll_card(c, reveal='') -%}
+<a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="room-card" data-reveal{% if reveal %}="{{ reveal }}"{% endif %}>
   {{ picture(c.cover, '', sizes='(max-width: 640px) 62vw, (max-width: 1180px) 25vw, 230px') }}
   <span class="room-label"><strong>{{ L(c.name) }}</strong><small>{{ count(c) }}</small></span>
   <span class="room-arrow">{{ icon('i-arrow') }}</span>
@@ -160,33 +160,33 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 </a>
 {%- endmacro %}
 
-{# Feature strip under the home hero: plain, verifiable statements only #}
-{% macro feature_strip() -%}
-<section class="features-strip">
-  <div class="container strip-grid" data-reveal-group>
-    {% for ic, n in [('i-boxes', 1), ('i-house', 2), ('i-list', 3), ('i-talk', 4)] %}
-    <div class="strip-item" data-reveal>
-      <span class="strip-icon">{{ icon(ic) }}</span>
-      <div><h3>{{ t['strip_' ~ n ~ '_t'] }}</h3><p>{{ t['strip_' ~ n ~ '_d'] }}</p></div>
-    </div>
-    {% endfor %}
-  </div>
-</section>
+{# What the company offers, in four points: plain, verifiable statements
+   only (home, under the statement) #}
+{% macro points() -%}
+<ul class="statement-points" data-reveal-group>
+  {% for ic, n in [('i-boxes', 1), ('i-house', 2), ('i-list', 3), ('i-talk', 4)] %}
+  <li class="point" data-reveal>
+    <span class="strip-icon">{{ icon(ic) }}</span>
+    <div><h3>{{ t['strip_' ~ n ~ '_t'] }}</h3><p>{{ t['strip_' ~ n ~ '_d'] }}</p></div>
+  </li>
+  {% endfor %}
+</ul>
 {%- endmacro %}
 
-{# "How it works" (the reference's "why" grid): four steps from the
-   catalogue to an order #}
+{# "How it works": four steps from the catalogue to an order. The title
+   stays pinned on desktop while the steps scroll past; data-progress fills
+   the line beside them (site.js) #}
 {% macro steps() -%}
 <section class="why section">
   <div class="container why-grid">
     <div class="why-intro" data-reveal>
       {{ eyebrow(t.steps_eyebrow) }}
-      <h2 class="h2">{{ t.steps_title }}</h2>
+      <h2 class="h2" data-split>{{ t.steps_title }}</h2>
     </div>
-    <div class="why-items" data-reveal-group>
+    <div class="why-items" data-reveal-group data-progress>
       {% for ic, n in [('i-browse', 1), ('i-talk', 2), ('i-check', 3), ('i-box', 4)] %}
       <div class="why-item" data-reveal>
-        <span class="why-num" aria-hidden="true">{{ n }}</span>
+        <span class="why-num" aria-hidden="true">0{{ n }}</span>
         {{ icon(ic, 'why-icon') }}
         <div><h3>{{ t['step_' ~ n ~ '_t'] }}</h3><p>{{ t['step_' ~ n ~ '_d'] }}</p></div>
       </div>
@@ -198,14 +198,14 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 
 {# The reference's newsletter panel, now the partners panel: an enquiry
    call in place of the e-mail form #}
-{% macro partners(image='ambience/flint-room.jpg') -%}
+{% macro partners(image='ambience/flint-room.jpg', text=True) -%}
 <section class="section-tight partners-section">
   <div class="container">
     <div class="newsletter" data-reveal>
       <div class="nl-copy">
         {{ eyebrow(t.partners_eyebrow) }}
-        <h2 class="h2">{{ t.partners_title }}</h2>
-        <p class="muted">{{ t.partners_text }}</p>
+        <h2 class="h2" data-split>{{ t.partners_title }}</h2>
+        {% if text %}<p class="muted">{{ t.partners_text }}</p>{% endif %}
       </div>
       <div class="nl-actions">
         <a href="{{ enquire_href() }}"{{ ext() }} class="btn btn-dark">{{ t.contact_us }} {{ icon('i-arrow') }}</a>

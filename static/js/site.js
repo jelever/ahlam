@@ -1,9 +1,10 @@
 /* Ahlam Alqamar: interactions and motion.
-   From the reference design (references/home-collections/ahlam, js/main.js
-   and js/search.js): header, drawer, reveal and stagger, hero parallax, the
-   olive slider and the search overlay. Carried over from the previous site:
-   quick view, the gallery preview (lightbox) and the product gallery. New:
-   the collection filter on the products page. No cart or store code. */
+   Header, drawer, search overlay, the olive slider, quick view, the gallery
+   preview (lightbox), the product gallery and the collection filter on the
+   products page. Motion (2026-12 redesign): headlines that arrive word by
+   word, scroll reveals, a paragraph whose words darken as it crosses the
+   screen, the steps' progress line, photo parallax, and the product photo
+   that travels from a card to its page. No libraries, no cart or store code. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,9 +37,9 @@
     }
   };
 
-  /* ---------- Header: frosted once the page scrolls ---------- */
+  /* ---------- Header: glass once the page scrolls ---------- */
   const header = $(".site-header");
-  const onScroll = () => { if (lockedY === null) header?.classList.toggle("is-scrolled", window.scrollY > 24); };
+  const onScroll = () => { if (lockedY === null) header?.classList.toggle("is-scrolled", window.scrollY > 20); };
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -262,92 +263,170 @@
     if (qv) { e.preventDefault(); quickView(qv.dataset.quickView); }
   });
 
-  /* ---------- Scroll reveal + stagger ---------- */
+  /* ---------- Motion: word by word ----------
+     Each word of a text node goes into its own span, numbered (--i) for the
+     stagger. Words, never letters: Arabic letters join. A headline keeps its
+     full text for screen readers in aria-label. */
+  const splitWords = (root, cls, hide) => {
+    let n = 0;
+    const walk = (node) => [...node.childNodes].forEach((child) => {
+      if (child.nodeType === 1) { walk(child); return; }
+      if (child.nodeType !== 3 || !child.textContent.trim()) return;
+      const frag = document.createDocumentFragment();
+      child.textContent.split(/(\s+)/).forEach((part) => {
+        if (!part) return;
+        if (!part.trim()) { frag.append(" "); return; }
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = part;
+        span.style.setProperty("--i", n++);
+        if (hide) span.setAttribute("aria-hidden", "true");
+        frag.append(span);
+      });
+      child.replaceWith(frag);
+    });
+    walk(root);
+  };
+  $$("[data-split]").forEach((el) => {
+    if (!reduceMotion) {
+      const heading = /^H[1-6]$/.test(el.tagName);
+      if (heading) el.setAttribute("aria-label", el.textContent.replace(/\s+/g, " ").trim());
+      splitWords(el, "w", heading);
+    }
+    el.classList.add("is-split");
+  });
+
+  /* ---------- Motion: reveal on scroll, staggered inside a group ---------- */
   $$("[data-reveal-group]").forEach((group) => {
     $$(":scope > [data-reveal]", group).forEach((el, i) => el.style.setProperty("--d", `${Math.min(i, 8) * 0.08}s`));
   });
   const reveal = (el) => el.classList.add("is-in");
-  let io = null;
+  // a split headline inside a [data-reveal] block starts with that block
+  const revealable = $$("[data-reveal], [data-split]").filter((el) => el.matches("[data-reveal]") || !el.closest("[data-reveal]"));
   if ("IntersectionObserver" in window && !reduceMotion) {
-    io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { reveal(entry.target); io.unobserve(entry.target); }
-      });
-    }, { rootMargin: "0px 0px -6% 0px", threshold: 0.08 });
-    $$("[data-reveal]").forEach((el) => io.observe(el));
+    const watch = (threshold) => {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) { reveal(entry.target); io.unobserve(entry.target); }
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold });
+      return io;
+    };
+    // A wipe starts clipped to a sliver, and the browser counts only that
+    // sliver as visible: any part of it in view starts the wipe (a card
+    // half inside the phone's swipe row never reached 8%).
+    const io = watch(0.08);
+    const ioWipe = watch(0);
+    revealable.forEach((el) => (el.dataset.reveal === "wipe" ? ioWipe : io).observe(el));
   } else {
-    $$("[data-reveal]").forEach(reveal);
+    revealable.forEach(reveal);
   }
 
-  /* ---------- Hero parallax (after the entrance zoom), desktop only ----------
-     The photo drifts down as the page scrolls, by at most the spare image
-     the scale leaves above the frame, so the frame's empty top never shows.
-     Off on phones and touch screens: there the photo stacks under the copy,
-     and moving it during touch scrolling made it look stuck. */
-  const para = $("[data-parallax]");
+  /* ---------- Motion: tied to the scroll position ----------
+     One handler, one frame at a time. */
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  // a paragraph whose words darken as it crosses the screen
+  const scrollTexts = reduceMotion ? [] : $$("[data-scroll-words]").map((el) => {
+    splitWords(el, "sw", false);
+    return { el, words: $$(".sw", el), lit: -1 };
+  });
+  // the line beside the steps fills as they pass
+  const progressEls = reduceMotion ? [] : $$("[data-progress]");
+  // Photos drift inside their frames. Desktop only: moving a photo during
+  // touch scrolling made it look stuck. Cut-outs are shown whole and stay put.
+  const SCALE = 1.14;
   const desktop = window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)");
-  if (para && !reduceMotion) {
-    const img = $("img", para);
-    const SCALE = 1.08;
-    let ready = false, ticking = false;
-    const update = () => {
-      ticking = false;
-      if (!ready || !img) return;
-      if (!desktop.matches) { img.style.transform = ""; return; }
-      const room = para.offsetHeight * (SCALE - 1) / 2;
-      const y = Math.min(window.scrollY * 0.06, room);
-      img.style.transform = `translateY(${y.toFixed(1)}px) scale(${SCALE})`;
-    };
-    // the entrance zoom keeps its last frame (fill: both), which would win
-    // over the inline transform: drop it once it has played
-    img?.addEventListener("animationend", () => { img.style.animation = "none"; ready = true; update(); }, { once: true });
-    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    desktop.addEventListener?.("change", update);
+  const frames = reduceMotion ? [] : $$("[data-parallax]").map((frame) => ({ frame, img: $("img.is-photo", frame) })).filter((f) => f.img);
+  // the hero photo grows from a panel to the full width of the page
+  const expanders = reduceMotion ? [] : $$("[data-expand]");
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const vh = window.innerHeight;
+    scrollTexts.forEach((t) => {
+      const r = t.el.getBoundingClientRect();
+      const lit = Math.round(clamp((vh * 0.88 - r.top) / (vh * 0.5 + r.height * 0.5), 0, 1) * t.words.length);
+      if (lit === t.lit) return;
+      t.words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
+      t.lit = lit;
+    });
+    expanders.forEach((el) => {
+      if (!desktop.matches) { el.style.removeProperty("--e"); return; }
+      const top = el.getBoundingClientRect().top - (header?.offsetHeight || 0);
+      el.style.setProperty("--e", clamp(1 - top / (vh * 0.55), 0, 1).toFixed(3));
+    });
+    progressEls.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--p", clamp((vh * 0.72 - r.top) / r.height, 0, 1).toFixed(3));
+    });
+    frames.forEach((f) => {
+      if (!desktop.matches) { f.img.style.transform = ""; return; }
+      const r = f.frame.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      // at most the spare image the scale leaves, so the frame never shows empty
+      const room = r.height * (SCALE - 1) / 2;
+      const y = clamp(-((r.top + r.height / 2 - vh / 2) / vh) * room * 2, -room, room);
+      f.img.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scale(${SCALE})`;
+    });
+  };
+  const queue = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  if (scrollTexts.length || progressEls.length || frames.length || expanders.length) {
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    desktop.addEventListener?.("change", queue);
+    frame();
   }
 
-  /* ---------- Olive slider (cross-fade) ---------- */
-  $$('[data-slider="arrival"]').forEach((arrival) => {
-    const slides = $$(".arrival-slide", arrival);
-    const dotsWrap = $("[data-dots]", arrival);
-    if (slides.length < 2 || !dotsWrap) return;
-    let index = 0;
-    let timer;
-    const dots = slides.map((_, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.setAttribute("aria-label", `${i + 1} / ${slides.length}`);
-      b.addEventListener("click", () => { go(i); restart(); });
-      dotsWrap.appendChild(b);
-      return b;
+  /* ---------- Motion: the product photo travels to its page ----------
+     Pages cross-fade through cross-document view transitions (site.css). The
+     clicked card's photo takes the name the product page's main photo has,
+     so the browser moves one into the other. On the way back, the card for
+     the page just left takes the name. Only one element may hold the name. */
+  const VT = "product-photo";
+  const cardPhotos = () => $$(".product-card .pc-media img");
+  const clearNames = () => cardPhotos().forEach((img) => { img.style.viewTransitionName = ""; });
+  if (!reduceMotion) {
+    document.addEventListener("click", (e) => {
+      const link = e.target.closest(".product-card .pc-media, .product-card .pc-name a");
+      if (!link) return;
+      clearNames();
+      const img = $(".pc-media img", link.closest(".product-card"));
+      if (!img) return;
+      const main = $(".pdp-main");
+      if (main) main.style.viewTransitionName = "none";
+      img.style.viewTransitionName = VT;
     });
-    const go = (i) => {
-      index = (i + slides.length) % slides.length;
-      slides.forEach((s, k) => {
-        s.classList.toggle("is-active", k === index);
-        s.setAttribute("aria-hidden", String(k !== index));
-        s.inert = k !== index;
-      });
-      dots.forEach((d, k) => { d.classList.toggle("is-active", k === index); d.setAttribute("aria-current", String(k === index)); });
-    };
-    const restart = () => {
-      clearInterval(timer);
-      if (!reduceMotion) timer = setInterval(() => go(index + 1), 6000);
-    };
-    $("[data-prev]", arrival)?.addEventListener("click", () => { go(index - 1); restart(); });
-    $("[data-next]", arrival)?.addEventListener("click", () => { go(index + 1); restart(); });
-    arrival.addEventListener("mouseenter", () => clearInterval(timer));
-    arrival.addEventListener("mouseleave", restart);
-    arrival.addEventListener("focusin", () => clearInterval(timer));
-    let x0 = null;
-    arrival.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
-    arrival.addEventListener("touchend", (e) => {
-      if (x0 === null) return;
-      const dx = e.changedTouches[0].clientX - x0;
-      if (Math.abs(dx) > 40) { go(index + ((dx < 0) !== rtl ? 1 : -1)); restart(); }
-      x0 = null;
+    window.addEventListener("pagereveal", (e) => {
+      clearNames();
+      const main = $(".pdp-main");
+      if (main) main.style.viewTransitionName = "";
+      const from = window.navigation?.activation?.from?.url;
+      if (!e.viewTransition || !from || main) return;
+      const path = new URL(from).pathname;
+      const link = $$(".product-card .pc-media").find((a) => new URL(a.href).pathname === path);
+      const img = link && $("img", link);
+      if (!img) return;
+      img.style.viewTransitionName = VT;
+      e.viewTransition.finished.finally(() => { img.style.viewTransitionName = ""; });
     });
-    go(0);
-    restart();
+  }
+
+  /* ---------- Home: the collections index ----------
+     The photo of the row under the pointer, or with keyboard focus, wipes
+     into the frame beside the list, and the counter follows. */
+  $$("[data-index]").forEach((root) => {
+    const rows = $$("[data-index-row]", root);
+    const slides = $$("[data-index-slide]", root);
+    const count = $("[data-index-count]", root);
+    const two = (n) => String(n).padStart(2, "0");
+    const show = (i) => {
+      slides.forEach((slide, k) => slide.classList.toggle("is-active", k === i));
+      if (count) count.textContent = `${two(i + 1)} / ${two(rows.length)}`;
+    };
+    rows.forEach((row, i) => {
+      row.addEventListener("mouseenter", () => show(i));
+      row.addEventListener("focus", () => show(i));
+    });
   });
 
   /* ---------- Products page: filter by collection, kept in ?c= ---------- */
