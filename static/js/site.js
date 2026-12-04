@@ -438,28 +438,36 @@
      The cards stand along the top of a large circle. `pos` is the card at
      the top, as a fraction while it turns; each card's angle is its distance
      from `pos` times the step between cards, wrapped so the row has no end.
-     It drifts on its own, follows a drag with some momentum, then settles
-     on the nearest card. A drag never counts as a click on a card. */
+     Left alone it steps on by one card every few seconds; it follows a drag
+     with some momentum; either way it settles on a card with a spring.
+     Each card also gets --f, how near the top it is (1 at the top, 0 a full
+     step away, eased): site.css uses it to bring the top card forward,
+     larger, lifted and lit, while the others sit back and dim. A drag never
+     counts as a click on a card. */
   $$("[data-wheel]").forEach((wheel) => {
     const items = $$(".wheel-item", wheel);
     const n = items.length;
     if (n < 3) return;
     const side = rtl ? -1 : 1; // the next card is to the left in Arabic
-    let pos = -1.4, target = 0, vel = 0, step = 12, perStep = 200;
+    let pos = -1.4, target = 0, vel = 0, spring = 0, idle = 0, step = 12, perStep = 200;
     let drag = null, dragged = false, hover = false, visible = true, last = 0;
     const measure = () => {
       const cw = items[0].offsetWidth || 200;
       const R = clamp(window.innerWidth * 0.95, 760, 1700);
       wheel.style.setProperty("--R", `${R}px`);
-      perStep = cw * 1.14;
+      // Spaced so that neighbours clear each other at their lower edge, where
+      // the circle is tighter. Cards that overlapped swapped places front to
+      // back in plain sight as the wheel turned.
+      perStep = cw * 1.06 * R / (R - items[0].offsetHeight);
       step = 2 * Math.asin(perStep / (2 * R)) * 180 / Math.PI;
     };
     const render = () => items.forEach((el, i) => {
       let d = (((i - pos) % n) + n) % n;
       if (d > n / 2) d -= n;
       const far = Math.abs(d);
+      const t = clamp(1 - far, 0, 1);
       el.style.setProperty("--a", `${(d * step * side).toFixed(3)}deg`);
-      el.style.opacity = String(1 - Math.min(far * 0.12, 0.5));
+      el.style.setProperty("--f", (t * t * (3 - 2 * t)).toFixed(3));
       el.style.zIndex = String(100 - Math.round(far * 10));
       el.style.visibility = far > n / 2 - 0.6 ? "hidden" : "";
       el.classList.toggle("is-center", far < 0.5);
@@ -469,20 +477,24 @@
       last = now;
       if (!drag) {
         if (target !== null) {
-          pos += (target - pos) * Math.min(1, dt * 5);
-          if (Math.abs(target - pos) < 0.002) { pos = target; target = null; }
-        } else if (Math.abs(vel) > 0.05) {
+          // a spring: it runs a little past the card and comes back
+          spring += ((target - pos) * 46 - spring * 9.5) * dt;
+          pos += spring * dt;
+          if (Math.abs(target - pos) < 0.001 && Math.abs(spring) < 0.01) { pos = target; target = null; spring = 0; idle = 0; }
+        } else if (Math.abs(vel) > 0.6) {
           pos += vel * dt;
           vel *= Math.pow(0.04, dt);
-          if (Math.abs(vel) <= 0.05) { vel = 0; target = Math.round(pos); }
+          // slow enough: hand the remaining speed to the spring
+          if (Math.abs(vel) <= 0.6) { spring = vel; vel = 0; target = Math.round(pos + spring * 0.15); }
         } else if (!hover && !reduceMotion) {
-          pos += dt * 0.14;
+          idle += dt;
+          if (idle > 2.6) { idle = 0; target = Math.round(pos) + 1; }
         }
       }
       render();
       if (visible) requestAnimationFrame(tick);
     };
-    const turnTo = (t) => { vel = 0; if (reduceMotion) { pos = t; target = null; render(); } else target = t; };
+    const turnTo = (t) => { vel = 0; idle = 0; if (reduceMotion) { pos = t; target = null; render(); } else target = t; };
 
     $$("[data-wheel-step]", wheel).forEach((btn) => btn.addEventListener("click", () => {
       turnTo(Math.round(target ?? pos) + Number(btn.dataset.wheelStep));
@@ -500,14 +512,14 @@
       dragged = false;
       if ((e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button")) return;
       drag = { x: e.clientX, pos, id: e.pointerId, lastX: e.clientX, lastT: performance.now() };
-      target = null; vel = 0;
+      target = null; vel = 0; spring = 0;
     });
     wheel.addEventListener("pointermove", (e) => {
       if (!drag) return;
       const dx = e.clientX - drag.x;
       if (!dragged && Math.abs(dx) > 6) {
         dragged = true;
-        wheel.setPointerCapture(drag.id);
+        try { wheel.setPointerCapture(drag.id); } catch (err) { /* the pointer is already gone */ }
         wheel.classList.add("is-dragging");
       }
       if (!dragged) return;
@@ -523,9 +535,9 @@
       if (!drag) return;
       drag = null;
       wheel.classList.remove("is-dragging");
-      target = null;
+      idle = 0;
       vel = clamp(vel, -9, 9);
-      if (Math.abs(vel) <= 0.05) target = Math.round(pos);
+      if (Math.abs(vel) <= 0.6) { spring = vel; vel = 0; target = Math.round(pos); } else target = null;
     };
     wheel.addEventListener("pointerup", release);
     wheel.addEventListener("pointercancel", release);
