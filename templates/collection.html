@@ -1,28 +1,24 @@
 {% extends 'base.html' %}
 {% block title %}{{ L(c.name) }} | {{ site.name[lang] }}{% endblock %}
 {% block description %}{{ L(c.summary) }}{% endblock %}
-{% block preload %}{{ preload(c.cover, '(max-width: 900px) 100vw, 700px') }}{% endblock %}
+{% block preload %}{{ preload(c.cover, '(max-width: 900px) 72vw, 400px') }}{% endblock %}
 {% block main %}
-<section class="banner-hero">
-  <div class="container">
-    {{ m.crumbs([(t.nav_collections, url('/collections/')), (L(c.name), None)]) }}
-    <div class="arrival banner-card load-in" style="--d:.05s">
-      <div class="arrival-slides">
-        <div class="arrival-slide is-active">
-          <div class="arrival-copy">
-            {{ m.eyebrow(m.count(c), 'light') }}
-            <h1 class="h2 banner-title">{{ L(c.name) }}</h1>
-            <p>{{ L(c.summary) }}</p>
-            {{ m.text_link(t.browse_products, '#products', 'light') }}
-          </div>
-          <div class="arrival-media">{{ m.picture(c.cover, L(c.name), sizes='(max-width: 900px) 100vw, 700px', lazy=False) }}</div>
-        </div>
-      </div>
+{# the hall, split: the collection's name and summary beside its cover as an
+   arch photo that hangs below the hall's edge #}
+<section class="hall hall-split">
+  <div class="container hall-split-grid">
+    <div class="hall-copy">
+      {{ m.crumbs([(t.nav_collections, url('/collections/')), (L(c.name), None)]) }}
+      {{ m.eyebrow(m.count(c), 'light load-in', '.05s') }}
+      <h1 class="hall-title" data-split style="--d:.12s">{{ L(c.name) }}</h1>
+      <p class="hall-lead load-in" style="--d:.4s">{{ L(c.summary) }}</p>
+      <div class="load-in" style="--d:.48s">{{ m.text_link(t.browse_products, '#products', 'light') }}</div>
     </div>
+    <div class="hall-photo load-in" style="--d:.2s">{{ m.picture(c.cover, L(c.name), sizes='(max-width: 900px) 72vw, 400px', lazy=False) }}</div>
   </div>
 </section>
 
-<section class="container narrow">
+<section class="container narrow after-hang">
   <p class="lead-text" data-reveal>{{ t.enquire_note }}</p>
 </section>
 
@@ -37,7 +33,7 @@
   <div class="container">
     {{ m.section_head(t.nav_collections, t.other_collections, url('/collections/'), t.view_all) }}
     <div class="mini-collections" data-reveal-group>
-      {% for o in collections if o.slug != c.slug %}{% if loop.index <= 3 %}{{ m.mini_collection(o) }}{% endif %}{% endfor %}
+      {% for o in collections if o.slug != c.slug %}{% if loop.index <= 4 %}{{ m.mini_collection(o) }}{% endif %}{% endfor %}
     </div>
   </div>
 </section>

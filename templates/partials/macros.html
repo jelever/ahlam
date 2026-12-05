@@ -100,24 +100,24 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 </div>
 {%- endmacro %}
 
-{# Inner-page hero (the reference's .page-hero): crumbs, eyebrow, title and
-   lead, with an optional photo or brand panel beside them #}
-{% macro page_hero(eyebrow_text, title, lead='', image=None, crumb_items=[], cls='', alt='', brand=False) -%}
-<section class="page-hero {{ cls }}{% if image or brand %} has-image{% endif %}">
-  <div class="container page-hero-grid">
-    <div class="page-hero-copy">
-      {{ crumbs(crumb_items) }}
-      {{ eyebrow(eyebrow_text, 'load-in', '.05s') }}
-      <h1 class="page-title load-in" style="--d:.12s">{{ title }}</h1>
-      {% if lead %}<p class="page-lead load-in" style="--d:.2s">{{ lead }}</p>{% endif %}
-      {% if caller is defined %}{{ caller() }}{% endif %}
-    </div>
-    {% if image %}
-    <div class="page-hero-media load-in" style="--d:.15s">{{ picture(image, alt, sizes='(max-width: 900px) 100vw, 640px', lazy=False) }}</div>
-    {% elif brand %}
-    <div class="page-hero-media load-in" style="--d:.15s">{{ brand_panel() }}</div>
-    {% endif %}
+{# Inner-page hero: the olive hall, as on the home page. Crumbs, eyebrow,
+   the title arriving word by word, and the lead. `arches` (collections)
+   puts a fan of their cover photos at the hall's foot. `image` and `brand`
+   are from the earlier design and are no longer used. #}
+{% macro page_hero(eyebrow_text, title, lead='', image=None, crumb_items=[], cls='', alt='', brand=False, arches=[]) -%}
+<section class="hall {{ cls }}{% if arches %} has-arches{% endif %}">
+  <div class="container hall-inner">
+    {{ crumbs(crumb_items) }}
+    {{ eyebrow(eyebrow_text, 'light load-in', '.05s') }}
+    <h1 class="hall-title" data-split style="--d:.12s">{{ title }}</h1>
+    {% if lead %}<p class="hall-lead load-in" style="--d:.4s">{{ lead }}</p>{% endif %}
+    {% if caller is defined %}{{ caller() }}{% endif %}
   </div>
+  {% if arches %}
+  <div class="hall-arches load-in" style="--d:.5s" aria-hidden="true">
+    {% for c in arches %}<span class="hall-arch" style="--k:{{ loop.index0 - (arches | length - 1) / 2 }}">{{ picture(c.cover, '', sizes='210px') }}</span>{% endfor %}
+  </div>
+  {% endif %}
 </section>
 {%- endmacro %}
 
@@ -140,16 +140,15 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 </a>
 {%- endmacro %}
 
-{# Collection row (collections page), alternating sides #}
-{% macro collection_row(c, flip=False) -%}
-<a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="collection-row{% if flip %} flip{% endif %}" data-reveal>
-  <span class="cr-media">{{ picture(c.cover, '', sizes='(max-width: 900px) 100vw, 700px') }}</span>
-  <span class="cr-copy">
-    {{ eyebrow(count(c)) }}
-    <span class="h2">{{ L(c.name) }}</span>
-    <span class="muted">{{ L(c.summary) }}</span>
-    <span class="text-link">{{ t.browse_collection }} {{ icon('i-arrow') }}</span>
-  </span>
+{# A collection as one line of the ledger (collections page): number, name
+   and count, summary, an arch photo and an arrow #}
+{% macro collection_row(c, n) -%}
+<a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="ledger-row" data-reveal>
+  <span class="lg-num" aria-hidden="true">{{ '%02d' | format(n) }}</span>
+  <span class="lg-main"><span class="lg-name">{{ L(c.name) }}</span><span class="lg-count">{{ count(c) }}</span></span>
+  <span class="lg-sum">{{ L(c.summary) }}</span>
+  <span class="lg-photo">{{ picture(c.cover, '', sizes='130px') }}</span>
+  <span class="lg-arrow">{{ icon('i-arrow') }}</span>
 </a>
 {%- endmacro %}
 

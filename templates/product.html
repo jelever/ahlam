@@ -2,6 +2,8 @@
 {% block title %}{{ L(p.name) }} | {{ site.name[lang] }}{% endblock %}
 {% block description %}{{ L(p.name) }}. {{ L(p.coll.summary) }}{% endblock %}
 {% block preload %}{{ preload(p.images[0].src, '(max-width: 900px) 100vw, 640px') }}{% endblock %}
+{# this page opens on cream, so the header keeps its dark text #}
+{% block body_class %}{% endblock %}
 {% block main %}
 {% set col = p.coll %}
 <section class="product-page">
@@ -35,7 +37,7 @@
 
       <div class="pdp-info">
         <a class="pdp-collection load-in" style="--d:.1s" href="{{ url('/collections/' ~ col.slug ~ '/') }}">{{ L(col.name) }}</a>
-        <h1 class="pdp-title load-in" style="--d:.16s">{{ L(p.name) }}</h1>
+        <h1 class="pdp-title" data-split style="--d:.16s">{{ L(p.name) }}</h1>
         <p class="pdp-short load-in" style="--d:.22s">{{ L(col.summary) }}</p>
         <div class="pdp-specs-wrap load-in" style="--d:.28s">
           <p class="pdp-label">{{ t.specs_title }}</p>
@@ -64,7 +66,7 @@
     {% else %}
     {{ m.section_head(t.nav_collections, t.other_collections, url('/collections/'), t.view_all) }}
     <div class="mini-collections" data-reveal-group>
-      {% for o in collections if o.slug != col.slug %}{% if loop.index <= 3 %}{{ m.mini_collection(o) }}{% endif %}{% endfor %}
+      {% for o in collections if o.slug != col.slug %}{% if loop.index <= 4 %}{{ m.mini_collection(o) }}{% endif %}{% endfor %}
     </div>
     {% endif %}
   </div>

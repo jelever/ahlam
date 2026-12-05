@@ -5,8 +5,8 @@
 {{ m.page_hero(t.collections_eyebrow, t.collections_title, t.collections_lead, None, [(t.nav_collections, None)], 'compact') }}
 <section class="section-tight">
   <div class="container">
-    <div class="collection-list">
-      {% for c in collections %}{{ m.collection_row(c, loop.index is even) }}{% endfor %}
+    <div class="ledger">
+      {% for c in collections %}{{ m.collection_row(c, loop.index) }}{% endfor %}
     </div>
     {{ m.soon_list() }}
   </div>

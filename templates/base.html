@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="{{ asset('static/css/site.css') }}">
   <script type="application/ld+json">{{ org_jsonld }}</script>
 </head>
-<body class="page-{{ page }}">
+<body class="page-{{ page }}{% block body_class %} on-olive{% endblock %}">
 <a class="skip-link" href="#main">{{ t.skip }}</a>
 {% include 'partials/sprite.html' %}
 
