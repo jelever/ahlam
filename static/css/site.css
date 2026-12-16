@@ -656,6 +656,33 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 }
 .newsletter:hover .nl-media img { transform: scale(1.04); }
 
+/* ---------- Home: the closing call ----------
+   No photo: the title large in the middle of four square frames, the
+   innermost first. As the section comes up the screen (--p) the frames
+   open outwards from a smaller size, each a little later than the one
+   inside it, and their lines darken. */
+.closing { position: relative; overflow: hidden; padding: clamp(96px, 12vw, 190px) 0 clamp(100px, 12vw, 200px); text-align: center; }
+.closing-frames { --g: clamp(16px, 2.6vw, 36px); position: absolute; inset: 0; pointer-events: none; }
+.closing-frames i {
+  --s: clamp(0, var(--p, 1) * 1.6 - var(--k) * .12, 1);
+  position: absolute; left: 50%; top: 50%; width: calc(min(880px, 72%) + var(--k) * var(--g) * 2); height: calc(60% + var(--k) * var(--g) * 2);
+  border: 1px solid var(--olive); border-radius: var(--radius); opacity: calc((.2 - var(--k) * .035) * var(--s));
+  transform: translate(-50%, -50%) scale(calc(.72 + .28 * var(--s)));
+}
+.closing-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.closing-inner .eyebrow { margin-bottom: 18px; }
+.closing-title { max-width: 14ch; font-weight: var(--display-weight); font-size: clamp(40px, 6.2vw, 96px); line-height: 1.02; letter-spacing: -.035em; color: var(--ink); }
+:root[lang="ar"] .closing-title { max-width: 16ch; font-size: clamp(36px, 5.4vw, 84px); line-height: 1.35; letter-spacing: 0; font-weight: 500; }
+.closing-text { max-width: 46ch; margin-top: 18px; color: var(--muted); font-size: clamp(15px, 1.2vw, 17px); line-height: 1.75; }
+.closing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(26px, 3vw, 40px); }
+.closing .btn-light { box-shadow: 0 0 0 1px var(--line) inset; }
+.btn-wa svg { width: 19px; height: 19px; }
+.btn-wa:hover svg { transform: none; }
+@media (max-width: 600px) {
+  .closing-frames i { width: calc(100% - 32px - (3 - var(--k)) * var(--g) * 2); height: calc(100% - 40px - (3 - var(--k)) * var(--g) * 2); }
+  .closing-actions { flex-direction: column; align-items: stretch; width: min(100%, 320px); }
+}
+
 /* ---------- Footer: on olive, the company name set large at its foot ---------- */
 .site-footer { margin-top: clamp(24px, 3vw, 40px); padding: clamp(48px, 6vw, 80px) 0 24px; background: var(--olive); color: var(--olive-ink); overflow: hidden; }
 .site-footer :focus-visible { outline-color: #fff; }

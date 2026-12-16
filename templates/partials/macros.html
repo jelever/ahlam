@@ -205,6 +205,24 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 
 {# The reference's newsletter panel, now the partners panel: an enquiry
    call in place of the e-mail form #}
+{# the home page's closing call: no photo. The title stands large in the
+   middle of four square frames that open outwards as the section comes up
+   the screen (--p from data-progress; at rest without the script). #}
+{% macro closing() -%}
+<section class="closing" data-progress>
+  <span class="closing-frames" aria-hidden="true">{% for k in range(4) %}<i style="--k:{{ k }}"></i>{% endfor %}</span>
+  <div class="container closing-inner">
+    {{ eyebrow(t.partners_eyebrow) }}
+    <h2 class="closing-title" data-split>{{ t.partners_title }}</h2>
+    <p class="closing-text" data-reveal>{{ t.contact_lead }}</p>
+    <div class="closing-actions" data-reveal>
+      <a href="{{ enquire_href() }}"{{ ext() }} class="btn btn-dark btn-wa">{{ icon('i-whatsapp-logo') }} {{ t.hero_enquire }}</a>
+      <a href="{{ url('/products/') }}" class="btn btn-light">{{ t.browse_products }}</a>
+    </div>
+  </div>
+</section>
+{%- endmacro %}
+
 {% macro partners(image='ambience/flint-room.jpg', text=True) -%}
 <section class="section-tight partners-section">
   <div class="container">
