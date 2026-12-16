@@ -141,7 +141,7 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 {%- endmacro %}
 
 {# A collection as one line of the ledger (collections page): number, name
-   and count, summary, an arch photo and an arrow #}
+   and count, summary, a photo and an arrow #}
 {% macro collection_row(c, n) -%}
 <a href="{{ url('/collections/' ~ c.slug ~ '/') }}" class="ledger-row" data-reveal>
   <span class="lg-num" aria-hidden="true">{{ '%02d' | format(n) }}</span>

@@ -6,7 +6,7 @@
 {% set arches = photo_colls[1:3] %}
 
 {# The hero is an olive hall. The slogan arrives word by word (site.js), and
-   under it the collections stand on a wheel: arch-shaped cards along the top
+   under it the collections stand on a wheel: upright cards along the top
    of a large circle that turns slowly on its own and can be dragged, swiped
    or stepped with the arrows. Without the script it is a row that scrolls
    sideways. #}
@@ -45,7 +45,7 @@
 </section>
 
 {# what the company offers: the words darken as the paragraph crosses the
-   screen, between two arch photos that drift at their own pace #}
+   screen, between two framed photos that drift at their own pace #}
 <section class="statement">
   <div class="container statement-grid">
     {% if arches %}<div class="arch arch-a" data-drift=".1" data-parallax aria-hidden="true">{{ m.picture(arches[0].cover, '', sizes='260px') }}</div>{% endif %}
