@@ -339,12 +339,24 @@ def make_env(site, strings, images: Images):
     return env
 
 
+def whatsapp_display(number):
+    """The WhatsApp number as people read it: site.yml keeps bare digits for
+    the wa.me link (966508008958); show +966 50 800 8958. A placeholder or a
+    number of another shape is shown with a plus sign and no grouping."""
+    n = str(number)
+    if is_placeholder(n) or not n.isdigit():
+        return n
+    if n.startswith("9665") and len(n) == 12:
+        return f"+966 {n[3:5]} {n[5:8]} {n[8:]}"
+    return "+" + n
+
+
 def contact_items(site, t, lang):
     """(key, label, value, href, icon) for each contact channel."""
     c = site["contact"]
     city = c["city"][lang] if isinstance(c["city"], dict) else c["city"]
     return [
-        ("whatsapp", t["contact_whatsapp"], c["whatsapp"],
+        ("whatsapp", t["contact_whatsapp"], whatsapp_display(c["whatsapp"]),
          f"https://wa.me/{c['whatsapp']}?text={urllib.parse.quote(t['whatsapp_general'])}", "i-whatsapp"),
         ("phone", t["contact_phone"], c["phone"], "tel:" + str(c["phone"]).replace(" ", ""), "i-phone"),
         ("email", t["contact_email"], c["email"], f"mailto:{c['email']}", "i-mail"),

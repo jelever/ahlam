@@ -23,9 +23,9 @@ legal_name:
 #   whatsapp: international digits only, no + or spaces (e.g. 9665XXXXXXXX)
 #   phone:    as it should be displayed and dialled (e.g. +966 5X XXX XXXX)
 contact:
-  whatsapp: "[whatsapp]"
-  phone: "[phone]"
-  email: "[email]"
+  whatsapp: "966508008958"
+  phone: "+966 50 800 8958"
+  email: "sales@ahlamalqamar.com"
   city:
-    ar: "[المدينة]"
-    en: "[City]"
+    ar: "الرياض، حي شبرا"
+    en: "Shubra district, Riyadh"
