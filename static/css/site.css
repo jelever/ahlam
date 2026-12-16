@@ -386,6 +386,9 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 .wheel-ring::-webkit-scrollbar { display: none; }
 .wheel-item { flex: none; width: var(--cw); height: var(--ch); }
 .wheel.is-live { cursor: grab; animation: wheel-in 1.5s var(--ease-out) .55s both; }
+/* the card at the top grows from its base (up to 1.14 and lifted 12px), so
+   room is kept above it: the gap under the hero buttons stays clear */
+.wheel.is-live { padding-top: calc(clamp(40px, 4.4vw, 64px) + var(--ch) * .14 + 12px); }
 .wheel.is-live.is-dragging { cursor: grabbing; }
 @keyframes wheel-in { from { opacity: 0; transform: translateY(90px); } }
 .wheel.is-live .wheel-ring { display: block; position: relative; padding: 0; overflow: visible; }
