@@ -203,51 +203,22 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 </section>
 {%- endmacro %}
 
-{# The reference's newsletter panel, now the partners panel: an enquiry
-   call in place of the e-mail form #}
-{# the home page's closing call: no photo. The title stands large in the
-   middle of four square frames that open outwards as the section comes up
-   the screen (--p from data-progress; at rest without the script). #}
-{% macro closing() -%}
+{# The closing call at the foot of every page but the 404: no photo. The
+   title stands large in the middle of four square frames that open
+   outwards as the section comes up the screen (--p from data-progress; at
+   rest without the script). `p`: on a product page the WhatsApp message
+   names the product. `text`: the line under the title (the contact page
+   already leads with contact_lead). #}
+{% macro closing(p=None, text=None) -%}
 <section class="closing" data-progress>
   <span class="closing-frames" aria-hidden="true">{% for k in range(4) %}<i style="--k:{{ k }}"></i>{% endfor %}</span>
   <div class="container closing-inner">
     {{ eyebrow(t.partners_eyebrow) }}
     <h2 class="closing-title" data-split>{{ t.partners_title }}</h2>
-    <p class="closing-text" data-reveal>{{ t.contact_lead }}</p>
+    <p class="closing-text" data-reveal>{{ text or t.contact_lead }}</p>
     <div class="closing-actions" data-reveal>
-      <a href="{{ enquire_href() }}"{{ ext() }} class="btn btn-dark btn-wa">{{ icon('i-whatsapp-logo') }} {{ t.hero_enquire }}</a>
+      <a href="{{ enquire_href(p) }}"{{ ext() }} class="btn btn-dark btn-wa">{{ icon('i-whatsapp-logo') }} {{ t.hero_enquire }}</a>
       <a href="{{ url('/products/') }}" class="btn btn-light">{{ t.browse_products }}</a>
-    </div>
-  </div>
-</section>
-{%- endmacro %}
-
-{% macro partners(image='ambience/flint-room.jpg', text=True) -%}
-<section class="section-tight partners-section">
-  <div class="container">
-    <div class="newsletter" data-reveal>
-      <div class="nl-copy">
-        {{ eyebrow(t.partners_eyebrow) }}
-        <h2 class="h2" data-split>{{ t.partners_title }}</h2>
-        {% if text %}<p class="muted">{{ t.partners_text }}</p>{% endif %}
-      </div>
-      <div class="nl-actions">
-        <a href="{{ enquire_href() }}"{{ ext() }} class="btn btn-dark">{{ t.contact_us }} {{ icon('i-arrow') }}</a>
-        <a href="{{ url('/products/') }}" class="btn btn-light">{{ t.browse_products }}</a>
-      </div>
-      <div class="nl-media">{{ picture(image, '', sizes='(max-width: 900px) 100vw, 420px') }}</div>
-    </div>
-  </div>
-</section>
-{%- endmacro %}
-
-{% macro cta_band(title, text, href, link_text) -%}
-<section class="section-tight">
-  <div class="container">
-    <div class="cta-band" data-reveal>
-      <div><h2 class="h2">{{ title }}</h2><p>{{ text }}</p></div>
-      <a href="{{ href }}" class="btn btn-light">{{ link_text }} {{ icon('i-arrow') }}</a>
     </div>
   </div>
 </section>

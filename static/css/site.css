@@ -641,25 +641,7 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 .how-step h3 { margin-bottom: 6px; font-size: clamp(17px, 1.6vw, 22px); font-weight: var(--display-weight); line-height: 1.35; color: #fff; }
 .how-step p { font-size: 14px; line-height: 1.7; color: rgba(238, 240, 232, .8); }
 
-/* ---------- Partners panel (the reference's newsletter panel) ---------- */
-.partners-section { padding-bottom: clamp(40px, 5vw, 64px); }
-.newsletter {
-  position: relative; display: grid; grid-template-columns: 1.15fr auto 1fr; align-items: center; gap: 32px;
-  background: var(--card-2); border-radius: 20px; overflow: hidden; min-height: 230px;
-  padding-inline-start: clamp(28px, 4vw, 52px);
-}
-.nl-copy { padding-block: 32px; }
-.nl-copy .h2 { font-size: clamp(24px, 2.2vw, 30px); margin-bottom: 10px; }
-.nl-copy .muted { max-width: 44ch; }
-.nl-actions { display: flex; flex-direction: column; gap: 10px; }
-.nl-media { align-self: stretch; position: relative; min-height: 230px; }
-.nl-media img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%;
-  border-start-start-radius: 200px 100%; transition: transform 1.2s var(--ease);
-}
-.newsletter:hover .nl-media img { transform: scale(1.04); }
-
-/* ---------- Home: the closing call ----------
+/* ---------- The closing call (every page but the 404) ----------
    No photo: the title large in the middle of four square frames, the
    innermost first. As the section comes up the screen (--p) the frames
    open outwards from a smaller size, each a little later than the one
@@ -915,16 +897,6 @@ main { position: relative; z-index: 1; background: var(--bg); }
 .split-copy .muted { margin-bottom: 22px; font-size: 16px; line-height: 1.85; }
 .about-points { margin-top: clamp(36px, 5vw, 72px); }
 
-.cta-band {
-  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-  background: var(--olive-2); color: var(--olive-ink); border-radius: 20px; padding: clamp(28px, 4vw, 48px);
-  position: relative; overflow: hidden;
-}
-.cta-band::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 120% at 100% 0%, rgba(255, 255, 255, .08), transparent 60%); pointer-events: none; }
-.cta-band > * { position: relative; }
-.cta-band .h2 { color: #fff; margin-bottom: 6px; }
-.cta-band p { color: rgba(238, 240, 232, .82); max-width: 60ch; }
-
 /* ---------- Contact ----------
    The ways to reach the company as a list of large lines; a line that is a
    link turns olive under the pointer. */
@@ -1107,9 +1079,6 @@ a.contact-tile:hover .ct-arrow { transform: translateX(calc(4px * var(--dir))); 
   .room-cards { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1.3fr 1fr 1.3fr; }
   .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .newsletter { grid-template-columns: 1fr 1fr; padding-inline-end: clamp(28px, 4vw, 52px); row-gap: 0; }
-  .nl-actions { flex-direction: row; flex-wrap: wrap; padding-bottom: 32px; grid-row: 2; }
-  .nl-media { grid-row: 1 / span 2; grid-column: 2; margin-inline-end: calc(-1 * clamp(28px, 4vw, 52px)); }
   .soon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1134,11 +1103,6 @@ a.contact-tile:hover .ct-arrow { transform: translateX(calc(4px * var(--dir))); 
   .panel-tab { flex-direction: row; padding: 0 20px; }
   .panel-name { writing-mode: horizontal-tb; }
   .panel-body { width: auto; inset-inline: 0; }
-  .newsletter { grid-template-columns: minmax(0, 1fr); padding: 0 28px; }
-  .nl-copy { padding-bottom: 18px; }
-  .nl-actions { grid-row: auto; }
-  .nl-media { grid-row: auto; grid-column: auto; min-height: 200px; margin: 0 -28px; }
-  .nl-media img { border-radius: 0; }
   .pdp, .split, .contact { grid-template-columns: 1fr; }
   .pdp-gallery, .contact-card { position: static; }
   .mini-collections { grid-template-columns: 1fr 1fr; }
