@@ -99,7 +99,7 @@
       <div class="deck-stage">
         {% for p in featured %}
         <article class="deck-item{% if loop.first %} is-on{% endif %}" data-deck-item style="--i:{{ loop.index0 }}">
-          <a class="deck-photo" href="{{ url('/products/' ~ p.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ m.picture(p.images[0].src, '', sizes='(max-width: 900px) 70vw, 420px') }}</a>
+          <a class="deck-photo" href="{{ url('/products/' ~ p.slug ~ '/') }}" tabindex="-1" aria-hidden="true">{{ m.picture(p.images[0].src, '', sizes='(max-width: 900px) 70vw, 420px') }}{% if p.images | length > 1 %}<span class="photo-count">{{ m.icon('i-photos') }}<span>{{ p.images | length }}</span></span>{% endif %}</a>
           <div class="deck-info">
             <span class="deck-num" aria-hidden="true">{{ '%02d' | format(loop.index) }}<small>/ {{ '%02d' | format(featured | length) }}</small></span>
             <p class="pc-cat">{{ L(p.coll.name) }}</p>

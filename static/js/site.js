@@ -211,12 +211,21 @@
   const icon = (id) => `<svg class="icon" aria-hidden="true"><use href="#${id}"/></svg>`;
   const pic = (im, alt, sizes) => `<img src="${im.src}" srcset="${im.srcset}" sizes="${sizes}" width="${im.w}" height="${im.h}" alt="${esc(alt)}" class="${im.cutout ? "is-cutout" : "is-photo"}"${edge(im)} decoding="async">`;
   const qvModal = $('[data-modal="quick-view"]');
+  let qvShow = null; // steps the open quick view's photos; null with one photo
   const quickView = (slug) => {
     const p = data.products[slug];
     const body = $("[data-qv-body]");
     if (!p || !body || !qvModal) return;
     const main = (i) => pic(p.images[i], p.name + (p.images[i].label ? ` (${p.images[i].label})` : ""), "(max-width: 900px) 92vw, 450px");
-    const thumbs = p.images.length > 1
+    const many = p.images.length > 1;
+    const nav = many
+      ? `<span class="qv-count" data-qv-count aria-live="polite"></span>
+          <div class="pdp-nav">
+            <button type="button" class="round-btn" data-qv-step="-1" aria-label="${esc(S.prev)}">${icon("i-chev-l")}</button>
+            <button type="button" class="round-btn" data-qv-step="1" aria-label="${esc(S.next)}">${icon("i-chev-r")}</button>
+          </div>`
+      : "";
+    const thumbs = many
       ? `<div class="qv-thumbs" role="group" aria-label="${esc(S.images_shown)}">${p.images.map((im, i) =>
           `<button type="button" class="qv-thumb${i ? "" : " is-active"}" data-qv-thumb="${i}" aria-pressed="${!i}" aria-label="${esc(im.label || `${i + 1} / ${p.images.length}`)}">${pic(im, "", "90px")}</button>`).join("")}</div>`
       : "";
@@ -224,9 +233,10 @@
     const ext = p.external ? ' target="_blank" rel="noopener"' : "";
     body.innerHTML = `<div class="qv">
       <div class="qv-media">
-        <div class="qv-img">
+        <div class="qv-img${many ? " has-nav" : ""}" data-qv-img>
           <div class="qv-frame" data-qv-main>${main(0)}</div>
           <button type="button" class="icon-btn lb-open" data-qv-zoom aria-label="${esc(S.gallery_open)}">${icon("i-expand")}</button>
+          ${nav}
         </div>
         ${thumbs}
         <p class="qv-label" data-qv-label>${esc(p.images[0].label)}</p>
@@ -249,18 +259,42 @@
     })), qvCur);
     $("[data-qv-zoom]", body).addEventListener("click", zoom);
     $("[data-qv-main]", body).addEventListener("click", zoom);
-    $$("[data-qv-thumb]", body).forEach((b) => b.addEventListener("click", () => {
-      const i = Number(b.dataset.qvThumb);
-      qvCur = i;
-      $("[data-qv-main]", body).innerHTML = main(i);
-      $("[data-qv-label]", body).textContent = p.images[i].label;
-      $$("[data-qv-thumb]", body).forEach((o) => { o.classList.toggle("is-active", o === b); o.setAttribute("aria-pressed", String(o === b)); });
-    }));
+    const count = () => { $("[data-qv-count]", body).textContent = `${qvCur + 1} / ${p.images.length}`; };
+    const show = (i) => {
+      qvCur = (i + p.images.length) % p.images.length;
+      $("[data-qv-main]", body).innerHTML = main(qvCur);
+      $("[data-qv-label]", body).textContent = p.images[qvCur].label;
+      $$("[data-qv-thumb]", body).forEach((o, j) => { o.classList.toggle("is-active", j === qvCur); o.setAttribute("aria-pressed", String(j === qvCur)); });
+      count();
+    };
+    qvShow = many ? (step) => show(qvCur + step) : null;
+    if (many) {
+      count();
+      $$("[data-qv-thumb]", body).forEach((b) => b.addEventListener("click", () => show(Number(b.dataset.qvThumb))));
+      $$("[data-qv-step]", body).forEach((b) => b.addEventListener("click", () => qvShow(Number(b.dataset.qvStep))));
+      const img = $("[data-qv-img]", body);
+      let from = null;
+      img.addEventListener("touchstart", (e) => { from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      img.addEventListener("touchend", (e) => {
+        if (!from) return;
+        const dx = e.changedTouches[0].clientX - from.x;
+        const dy = e.changedTouches[0].clientY - from.y;
+        from = null;
+        // sideways only: the panel itself scrolls up and down on phones
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) qvShow((dx < 0) !== rtl ? 1 : -1);
+      });
+    }
     setModal(qvModal, true);
   };
   document.addEventListener("click", (e) => {
     const qv = e.target.closest("[data-quick-view]");
     if (qv) { e.preventDefault(); quickView(qv.dataset.quickView); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!qvShow || !qvModal?.classList.contains("is-open") || lb?.classList.contains("is-open")) return;
+    // the "next" photo is to the left in Arabic
+    if (e.key === "ArrowRight") qvShow(rtl ? -1 : 1);
+    if (e.key === "ArrowLeft") qvShow(rtl ? 1 : -1);
   });
 
   /* ---------- Motion: word by word ----------

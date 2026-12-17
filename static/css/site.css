@@ -737,11 +737,21 @@ main { position: relative; z-index: 1; background: var(--bg); }
 /* ---------- Product cards / grid ---------- */
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
 .product-grid.is-refreshing .product-card:not([hidden]) { animation: rise .6s var(--ease-out) both; }
-.product-card { display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 0 var(--line); transition: box-shadow .5s var(--ease), transform .5s var(--ease); }
+.product-card { position: relative; display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: 0 1px 0 var(--line); transition: box-shadow .5s var(--ease), transform .5s var(--ease); }
 .product-card:hover { box-shadow: var(--shadow); transform: translateY(-4px); }
 .pc-media { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--card); }
 .pc-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s var(--ease); }
 .product-card:hover .pc-media img { transform: scale(1.06); }
+/* how many photos the product has, on the one photo a listing shows */
+.photo-count {
+  position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding-inline: 8px 10px; border-radius: 999px;
+  background: rgba(28, 26, 20, .66); color: #fff; font-family: "Figtree", sans-serif; font-size: 13px; font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums; transition: background .3s;
+}
+.photo-count svg { width: 15px; height: 15px; }
+button.photo-count::after { content: ""; position: absolute; inset: -8px; } /* a finger needs more than the pill */
+button.photo-count:hover { background: var(--olive); }
 .pc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
 .pc-cat { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
 .pc-name { font-weight: var(--display-weight); font-size: 17px; line-height: 1.3; letter-spacing: var(--track); margin-bottom: 14px; flex: 1; }
@@ -970,19 +980,28 @@ a.contact-tile:hover .ct-arrow { transform: translateX(calc(4px * var(--dir))); 
 .modal-close { position: absolute; top: 14px; inset-inline-end: 14px; z-index: 4; background: var(--white); }
 .qv { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .qv-media { display: flex; flex-direction: column; gap: 10px; }
-.qv-img { position: relative; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: var(--card); }
+.qv-img { position: relative; touch-action: pan-y pinch-zoom; aspect-ratio: 4 / 5; border-radius: 16px; overflow: hidden; background: var(--card); }
 .qv-frame { position: absolute; inset: 0; cursor: zoom-in; }
 .qv-frame img { width: 100%; height: 100%; object-fit: cover; animation: fadeIn .5s var(--ease) both; }
-.qv-img .lb-open { top: auto; bottom: 12px; }
+.qv-img .lb-open { top: auto; bottom: 14px; }
+/* (left and right by hand for the counter: its own direction is ltr in both
+   languages. On phones the close button has the other corner.)
+   The arrows take the corner the full-size button has when there is one photo */
+.qv-img.has-nav .lb-open { inset-inline: 14px auto; }
+.qv-count {
+  position: absolute; top: 14px; left: 14px; z-index: 3; direction: ltr; padding: 7px 12px; border-radius: 999px;
+  background: rgba(28, 26, 20, .66); color: #fff; font-family: "Figtree", sans-serif; font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+}
+:root[dir="rtl"] .qv-count { left: auto; right: 14px; }
 .qv-info { display: flex; flex-direction: column; gap: 14px; padding: 30px 6px 8px; }
 .qv-info .eyebrow { margin: 0; }
 .qv-title { font-size: clamp(24px, 2.4vw, 32px); font-weight: var(--display-weight); letter-spacing: var(--track-tight); line-height: 1.15; }
 :root[lang="ar"] .qv-title { line-height: 1.45; }
 .qv-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.qv-thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--card); opacity: .55; outline: 1.5px solid transparent; outline-offset: -1.5px; transition: opacity .3s, outline-color .3s; }
+.qv-thumb { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--card); opacity: .8; outline: 2px solid transparent; outline-offset: -2px; transition: opacity .3s, outline-color .3s; }
 .qv-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.qv-thumb:hover { opacity: .85; }
-.qv-thumb.is-active { opacity: 1; outline-color: var(--ink); }
+.qv-thumb:hover { opacity: 1; }
+.qv-thumb.is-active { opacity: 1; outline-color: var(--olive); }
 .qv-label { font-size: 12.5px; color: var(--muted); min-height: 1.4em; }
 .qv-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: auto; padding-top: 8px; }
 .qv-actions .btn { width: 100%; }

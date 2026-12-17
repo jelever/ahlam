@@ -55,9 +55,16 @@ https://wa.me/{{ whatsapp_number }}?text={{ ((t.whatsapp_message ~ L(p.name) ~ '
 
 {# Product card: the reference's card, its price row replaced by the
    collection and key detail, its add button by quick view and enquire #}
+{# How many photos a product has, on its one photo in a listing: only when
+   there is more than one. It opens the quick view, which shows them. #}
+{% macro photo_count(p) -%}
+{% if p.images | length > 1 %}<button class="photo-count" type="button" data-quick-view="{{ p.slug }}" aria-label="{{ t.quick_view }}: {{ L(p.name) }} ({{ t.images_shown }}: {{ p.images | length }})">{{ icon('i-photos') }}<span>{{ p.images | length }}</span></button>{% endif %}
+{%- endmacro %}
+
 {% macro product_card(p) -%}
 <article class="product-card" data-reveal data-coll="{{ p.coll.slug }}">
   <a href="{{ url('/products/' ~ p.slug ~ '/') }}" class="pc-media" tabindex="-1" aria-hidden="true">{{ picture(p.images[0].src, '', sizes='(max-width: 900px) 50vw, (max-width: 1180px) 33vw, 300px') }}</a>
+  {{ photo_count(p) }}
   <div class="pc-body">
     <p class="pc-cat">{{ L(p.coll.name) }}</p>
     <h3 class="pc-name"><a href="{{ url('/products/' ~ p.slug ~ '/') }}">{{ L(p.name) }}</a></h3>

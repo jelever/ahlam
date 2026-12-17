@@ -154,6 +154,14 @@ def load_content():
             raise BuildError(f"redirects: {old} points to unknown product {new}")
     site["redirects"] = redirects
 
+    redirects = catalog.get("collection_redirects") or {}
+    for old, new in redirects.items():
+        if old in collections:
+            raise BuildError(f"collection_redirects: {old} is still a collection")
+        if new not in collections or collections[new]["soon"]:
+            raise BuildError(f"collection_redirects: {old} points to unknown or unpublished collection {new}")
+    site["collection_redirects"] = redirects
+
     return site, strings, collections, products, home
 
 
@@ -408,7 +416,7 @@ def quick_view_data(site, strings, products, images: Images, lang: str) -> dict:
     return {
         "lang": lang,
         "products": data,
-        "strings": {k: t[k] for k in ("enquire", "view_details", "images_shown", "close", "gallery_open",
+        "strings": {k: t[k] for k in ("enquire", "view_details", "images_shown", "close", "prev", "next", "gallery_open",
                                       "search_results", "search_empty")},
     }
 
@@ -484,15 +492,17 @@ def build(release: bool = False):
             + json.dumps(quick_view_data(site, strings, products, images, lang), ensure_ascii=False)
             + ";\n", encoding="utf-8")
 
-    # Old product addresses: a page that sends visitors on to the product
-    # that replaced it (GitHub Pages cannot redirect on the server).
-    for old, new in site["redirects"].items():
+    # Old product and collection addresses: a page that sends visitors on to
+    # what replaced it (GitHub Pages cannot redirect on the server).
+    moved = ([("products", old, products[new]) for old, new in site["redirects"].items()]
+             + [("collections", old, collections[new]) for old, new in site["collection_redirects"].items()])
+    for section, old, item in moved:
         for lang in LANGS:
-            target = site["base_path"] + page_path(lang, f"/products/{new}/")
+            target = site["base_path"] + page_path(lang, f"/{section}/{item['slug']}/")
             canonical = site["base_url"] + target
-            out = OUT / page_path(lang, f"/products/{old}/").lstrip("/") / "index.html"
+            out = OUT / page_path(lang, f"/{section}/{old}/").lstrip("/") / "index.html"
             out.parent.mkdir(parents=True, exist_ok=True)
-            name = html.escape(L(products[new]["name"], lang))
+            name = html.escape(L(item["name"], lang))
             out.write_text(
                 "<!doctype html>\n"
                 f'<html lang="{lang}" dir="{"rtl" if lang == "ar" else "ltr"}"><head><meta charset="utf-8">'

@@ -23,7 +23,8 @@
 
 collections:
   - slug: metal-beds
-    name: {ar: الأسرّة المعدنية, en: Metal beds}
+    # Renamed by the owner on 2026-12-17 (was "الأسرّة المعدنية"); the address stays.
+    name: {ar: أسرّة قابلة للطي, en: Folding beds}
     summary:
       ar: أسرّة حديد مفردة وقابلة للطي وبطابقين، وأسرّة أطفال، للاستخدام المنزلي والتجاري.
       en: Single, folding, bunk and children's iron beds for home and commercial use.
@@ -43,7 +44,9 @@ collections:
     summary:
       ar: لحافات شتوية وصيفية وقطنية للاستخدام المنزلي والتجاري.
       en: Winter, summer and cotton comforters for home and commercial use.
-    cover: comforters/dantil/main.jpg
+    # LIZA in its room, from the client's earlier set (2026-10-08), with no
+    # logo, cropped to leave out the printed code. Used as the cover only, not on the product's page.
+    cover: comforters/liza/cover.jpg
 
   - slug: blankets
     name: {ar: البطانيات, en: Blankets}
@@ -57,13 +60,13 @@ collections:
     summary:
       ar: مخدات فندقية ومخدات ميموري فوم.
       en: Hotel pillows and memory foam pillows.
-    cover: pillows/hotel-50x70/main.jpg
+    cover: pillows/classic/main.jpg
 
   - slug: rugs
     name: {ar: الفرشات, en: Floor rugs}
     summary:
-      ar: فرشات سراميك ونانو فرو بمقاسات متعددة، سادة ومشجرة.
-      en: Ceramic and nano fur rugs in several sizes, plain and patterned.
+      ar: فرشات تركية وسراميك ونانو فرو بمقاسات متعددة، سادة ومشجرة.
+      en: Turkish, ceramic and nano fur rugs in several sizes, plain and patterned.
     cover: rugs/nano-patterned-230x160/main.jpg
     # products menu hover preview (default: the first two products)
     preview: [rug-nano-patterned-2x3, rug-nano-patterned-230x160]
@@ -75,26 +78,22 @@ collections:
       en: Prayer rugs in a range of designs and colours.
     cover: prayer-rugs/simli-white/main.jpg
 
-  - slug: chairs
-    name: {ar: الكراسي, en: Chairs}
+  # Chairs and plastic tables were two collections until 2026-12-17 (owner);
+  # their old addresses lead here, see `collection_redirects`.
+  - slug: plastic-products
+    name: {ar: الأصناف البلاستيكية, en: Plastic products}
     summary:
-      ar: كراسي بلاستيك بيد وبدون يد للاستخدام المنزلي والتجاري.
-      en: Plastic chairs, with and without arms, for home and commercial use.
+      ar: كراسي بلاستيك بيد وبدون يد، وطاولات بلاستيك دائرية ومربعة، للاستخدام المنزلي والتجاري.
+      en: Plastic chairs, with and without arms, and round and square plastic tables, for home and commercial use.
     cover: chairs/waha/main.jpg
 
-  - slug: plastic-tables
-    name: {ar: الطاولات البلاستيكية, en: Plastic tables}
-    summary:
-      ar: طاولات بلاستيك دائرية ومربعة، صناعة وطنية.
-      en: Round and square plastic tables, made in Saudi Arabia.
-    cover: plastic-tables/round-table/beige.jpg
-
   - slug: camp-bags
-    name: {ar: شنط العزبة, en: Camp bags}
+    # Renamed by the owner on 2026-12-17 (was "شنط العزبة"); the address stays.
+    name: {ar: لوازم الرحلات, en: Camping supplies}
     summary:
-      ar: أطقم شنط تخزين متداخلة للرحلات والعزب.
-      en: Nesting storage bag sets for trips and camps.
-    cover: camp-bags/tanzanian/main.jpg
+      ar: أطقم شنط تخزين متداخلة وكراسي استرخاء وكراسي سدو للرحلات والعزب.
+      en: Nesting storage bag sets, reclining chairs and Sadu chairs for trips and camps.
+    cover: camp-bags/sadu-chair/red.jpg
 
   - slug: event-chairs
     name: {ar: كراسي المناسبات, en: Event chairs}
@@ -166,6 +165,27 @@ products:
       - {src: metal-beds/kids-folding-bed/rt-al-4-folded.jpg, label: {ar: RT-AL-4 (مطوي), en: RT-AL-4 (folded)}}
       - {src: metal-beds/kids-folding-bed/rt-el.jpg, label: {ar: RT-EL (بني), en: RT-EL (brown)}}
       - {src: metal-beds/kids-folding-bed/rt-el-1.jpg, label: {ar: RT-EL-1 (أبيض), en: RT-EL-1 (white)}}
+
+  # From the client's folder "منتجات جديدة" (2026-12-17), as are the Turkish
+  # rug, the reclining chair and the Sadu chair below. Names from the folder
+  # names, codes as printed on the photos, colour labels read from the photos.
+  - slug: folding-iron-bed
+    collection: metal-beds
+    name: {ar: سرير حديد قابل للطي, en: Folding iron bed}
+    fields:
+      code: RT-E2-114016
+      type: {ar: سرير حديد قابل للطي, en: Folding iron bed}
+    images:
+      - {src: metal-beds/folding-iron-bed/main.jpg}
+
+  - slug: folding-bed-wood-top
+    collection: metal-beds
+    name: {ar: سرير سطح خشب قابل للطي, en: Folding bed with wooden top}
+    fields:
+      code: RT-A15-1 | 114005
+      type: {ar: سرير سطح خشب قابل للطي, en: Folding bed with wooden top}
+    images:
+      - {src: metal-beds/folding-bed-wood-top/main.jpg}
 
   # ---------------------------------------------------------------- box beds
   # Client's folder name: "سرير بوكس - مقاسات حسب الطلب".
@@ -534,6 +554,17 @@ products:
     images:
       - {src: rugs/runner-100x300/main.jpg}
 
+  - slug: rug-turkish
+    collection: rugs
+    name: {ar: فرشة تركية, en: Turkish rug}
+    fields:
+      type: {ar: فرشة تركية, en: Turkish rug}
+    images:
+      - {src: rugs/turkish/red.jpg, label: {ar: أحمر, en: Red}}
+      - {src: rugs/turkish/navy.jpg, label: {ar: كحلي, en: Navy}}
+      - {src: rugs/turkish/cream-maroon.jpg, label: {ar: كريمي وعنابي, en: Cream and maroon}}
+      - {src: rugs/turkish/maroon.jpg, label: {ar: عنابي, en: Maroon}}
+
   # ---------------------------------------------------------------- prayer rugs
   # File name "نركي أولترا" read as "تركي أولترا" (the other Turkish rug's
   # spelling). English names transliterate the model names; confirm.
@@ -566,7 +597,7 @@ products:
 
   # ---------------------------------------------------------------- chairs
   - slug: chair-waha
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي الواحة, en: Al Waha chair}
     fields:
       type: {ar: كرسي بلاستيك, en: Plastic chair}
@@ -574,7 +605,7 @@ products:
       - {src: chairs/waha/main.jpg}
 
   - slug: chair-heavy-armless
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي بلاستيك ثقيل بدون يد, en: "Heavy plastic chair, armless"}
     fields:
       type: {ar: كرسي بلاستيك ثقيل بدون يد, en: "Heavy plastic chair, armless"}
@@ -582,7 +613,7 @@ products:
       - {src: chairs/heavy-armless/main.jpg}
 
   - slug: chair-heavy-arms
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي ثقيل بيد, en: Heavy chair with arms}
     fields:
       type: {ar: كرسي بلاستيك ثقيل بيد, en: Heavy plastic chair with arms}
@@ -590,7 +621,7 @@ products:
       - {src: chairs/heavy-arms/main.jpg}
 
   - slug: chair-rattan
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي راتان بلاستيك وطني, en: Plastic rattan chair}
     fields:
       type: {ar: كرسي راتان بلاستيك, en: Plastic rattan chair}
@@ -599,7 +630,7 @@ products:
       - {src: chairs/rattan/main.jpg}
 
   - slug: chair-metal-legs
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي رجل حديد, en: Chair with metal legs}
     fields:
       type: {ar: كرسي بلاستيك برجل حديد, en: "Plastic chair, metal legs"}
@@ -607,7 +638,7 @@ products:
       - {src: chairs/metal-legs/main.jpg}
 
   - slug: chair-star-armless
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي ستار بدون يد, en: "Star chair, armless"}
     fields:
       model: {ar: ستار, en: Star}
@@ -616,7 +647,7 @@ products:
       - {src: chairs/star-armless/main.jpg}
 
   - slug: chair-magic
-    collection: chairs
+    collection: plastic-products
     name: {ar: كرسي ماجيك, en: Magic chair}
     fields:
       model: {ar: ماجيك, en: Magic}
@@ -626,7 +657,7 @@ products:
 
   # ---------------------------------------------------------------- plastic tables
   - slug: round-plastic-table
-    collection: plastic-tables
+    collection: plastic-products
     name: {ar: طاولة بلاستيك دائرية, en: Round plastic table}
     fields:
       size: {ar: 90 × 90 سم, en: 90 × 90 cm}
@@ -637,7 +668,7 @@ products:
       - {src: plastic-tables/round-table/white.jpg, label: {ar: أبيض, en: White}}
 
   - slug: square-plastic-table
-    collection: plastic-tables
+    collection: plastic-products
     name: {ar: طاولة بلاستيك مربعة, en: Square plastic table}
     fields:
       size: {ar: 80 × 80 سم, en: 80 × 80 cm}
@@ -676,6 +707,24 @@ products:
       - {src: camp-bags/tanzanian/dimensions.jpg, label: {ar: المقاسات, en: Dimensions}}
       - {src: camp-bags/tanzanian/detail.jpg, label: {ar: تفاصيل, en: Detail}}
 
+  - slug: reclining-chair
+    collection: camp-bags
+    name: {ar: كرسي استرخاء, en: Reclining chair}
+    fields:
+      type: {ar: كرسي استرخاء, en: Reclining chair}
+    images:
+      - {src: camp-bags/reclining-chair/maroon.jpg, label: {ar: عنابي, en: Maroon}}
+      - {src: camp-bags/reclining-chair/maroon-cream.jpg, label: {ar: عنابي وكريمي, en: Maroon and cream}}
+
+  - slug: sadu-chair
+    collection: camp-bags
+    name: {ar: كرسي سدو, en: Sadu chair}
+    fields:
+      type: {ar: كرسي سدو, en: Sadu chair}
+    images:
+      - {src: camp-bags/sadu-chair/red.jpg, label: {ar: أحمر, en: Red}}
+      - {src: camp-bags/sadu-chair/red-green.jpg, label: {ar: أحمر وأخضر, en: Red and green}}
+
 # Home page: the hero product (its main image is used); `featured` feeds the
 # mega menu (first two) and the collections page's product grid.
 home:
@@ -691,3 +740,8 @@ home:
 # already shared keep working.
 redirects:
   pillow-hotel-50x70: pillow-hotel
+
+# The same for collections.
+collection_redirects:
+  chairs: plastic-products
+  plastic-tables: plastic-products

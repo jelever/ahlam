@@ -217,8 +217,9 @@ with "checks passed".
   the hero card and slider collections from covers that are real photos (the
   `is_cutout` test).
 - **One image per product in every listing.** Other colours and real-life
-  photos appear only as thumbnails on the product page. This is the client's
-  core requirement.
+  photos appear only as thumbnails on the product page and in quick view. This
+  is the client's core requirement. A product with several photos shows how many
+  (`photo_count` in `macros.html`, 2026-12-18); the count opens quick view.
 - **Home hero is the nano 4×3 rug's room scene** (`home.hero` in
   `catalog.yml`). The products hero is `ambience/flint-room.jpg`.
 - **Product photos are the client's set of 2026-10-20, used as supplied**
@@ -250,6 +251,8 @@ with "checks passed".
   server. The build fails if an old slug is still a product. First use
   (2026-11-04): `pillow-hotel-50x70` was merged into `pillow-hotel` (the
   lifestyle photo and its box were the same ROSHAN hotel pillow).
+  Collections work the same way under `collection_redirects:` (2026-12-17:
+  `chairs` and `plastic-tables` became `plastic-products`).
 - **No contact form.** A static host cannot send mail; WhatsApp, phone and
   email links instead.
 
