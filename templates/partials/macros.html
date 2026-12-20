@@ -6,13 +6,21 @@
 {{ img(src, alt, sizes=sizes, eager=not lazy) }}
 {%- endmacro %}
 
-{# The logo is the company name as text, with no symbol (owner, 2026-11-05).
+{# The logo is the company name, with no symbol (owner, 2026-11-05), as a
+   drawing (owner, 2026-12-20): partials/logo.html, made by brand/build.py.
    The header and drawer show the name alone (owner, 2026-11-06); the footer
-   (full=True) shows the full company name, "شركة أحلام القمر للتجارة". #}
+   (full=True) shows the full company name, "شركة أحلام القمر للتجارة". A name
+   that is no longer the one drawn shows as text, in the same style. #}
+{% set drawn = {
+  'name': {'ar': 'أحلام القمر', 'en': 'AHLAM ALQAMAR'},
+  'company': {'ar': 'شركة أحلام القمر للتجارة', 'en': 'Ahlam Alqamar Trading Company'},
+} %}
 {% macro logo(full=False) -%}
 {% set label = site.legal_name[lang] if full else site.name[lang] %}
+{% set kind = 'company' if full else 'name' %}
 <a href="{{ url('/') }}" class="logo{% if full %} logo-full{% endif %}" aria-label="{{ t.nav_home }}: {{ label }}">
-  <span class="logo-name">{{ label }}</span>
+  {% if label == drawn[kind][lang] %}<svg class="logo-img logo-img-{{ kind }}" aria-hidden="true"><use href="#logo-{{ kind }}"/></svg>{% else %}<span class="logo-name">{{ label }}</span>{% endif %}
+
 </a>
 {%- endmacro %}
 
