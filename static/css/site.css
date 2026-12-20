@@ -683,6 +683,11 @@ img.is-cutout { object-fit: contain !important; background-color: var(--edge, #f
 .footer-brand .logo { margin-bottom: 12px; color: #fff; }
 .footer-brand .muted { max-width: 32ch; font-size: 13.5px; }
 .site-footer .muted { color: rgba(238, 240, 232, .68); }
+/* shown only on the Django site, when Site settings has a social link */
+.footer-social { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.footer-social a { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(238, 240, 232, .24); color: rgba(238, 240, 232, .8); transition: background .3s, color .3s; }
+.footer-social a:hover { background: #fff; color: var(--olive); }
+.footer-social .icon { width: 17px; height: 17px; }
 .footer-col { display: flex; flex-direction: column; gap: 9px; }
 .site-footer h4 { font-size: 13.5px; font-weight: 600; margin-bottom: 8px; color: #fff; }
 :root[lang="ar"] .site-footer h4 { font-weight: 500; }
@@ -1167,6 +1172,7 @@ a.contact-tile:hover .ct-arrow { transform: translateX(calc(4px * var(--dir))); 
   .room-card { flex: 0 0 62%; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
   .footer-brand { grid-column: span 2; }
+  .footer-reg { flex: 1 0 100%; margin: 0; }
   .product-grid { gap: 10px; }
   .pc-body { padding: 12px; }
   .pc-name { font-size: 14.5px; margin-bottom: 10px; }
